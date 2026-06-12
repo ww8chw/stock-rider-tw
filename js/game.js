@@ -21,6 +21,8 @@ export class Game {
     World.clear(this.engine.world, false);
     Engine.clear(this.engine);
     this.coinsCollected = 0; this.crashes = 0; this.crashTimer = 0; this.finished = false;
+    this.nitroFuel = 100; this.elapsedMs = 0; this.airBonus = 0; this.airMs = 0;
+    this.nitroActive = false; this.groundContacts = 0;
 
     this.terrain = buildTerrain(stockData, TERRAIN);
     this.startX = 0;
@@ -54,11 +56,21 @@ export class Game {
     const first = pts[0];
     this.bike = createBike(this.engine.world, first.x + 20, -first.y - 60);
 
-    // 碰撞：吃金幣
+    // 碰撞：吃金幣 + 追蹤輪胎接地數（判斷空中）
     Events.on(this.engine, 'collisionStart', (ev) => {
       for (const pair of ev.pairs) {
         const coin = [pair.bodyA, pair.bodyB].find((b) => b.label === 'coin' && !b.collected);
         if (coin) { coin.collected = true; this.coinsCollected++; }
+        const labels = [pair.bodyA.label, pair.bodyB.label];
+        if (labels.includes('wheel') && labels.includes('ground')) this.groundContacts++;
+      }
+    });
+    Events.on(this.engine, 'collisionEnd', (ev) => {
+      for (const pair of ev.pairs) {
+        const labels = [pair.bodyA.label, pair.bodyB.label];
+        if (labels.includes('wheel') && labels.includes('ground')) {
+          this.groundContacts = Math.max(0, this.groundContacts - 1);
+        }
       }
     });
 
@@ -68,7 +80,15 @@ export class Game {
   update(input, dtMs) {
     if (!this.running) return;
     const step = Math.min(dtMs, 32);
-    this.bike.applyInput(input);
+    this.elapsedMs += step;
+
+    // 氮氣：有油才生效；使用中遞減、未用時緩慢回充。不直接改 input（按鍵長按狀態不可被覆寫）。
+    const wantNitro = input.nitro && this.nitroFuel > 0;
+    this.nitroActive = wantNitro;
+    if (wantNitro) this.nitroFuel = Math.max(0, this.nitroFuel - step * 0.05);
+    else this.nitroFuel = Math.min(100, this.nitroFuel + step * 0.02);
+
+    this.bike.applyInput({ ...input, nitro: wantNitro });
     Engine.update(this.engine, step);
 
     // 翻車：車身角度接近上下顛倒持續一段時間
@@ -77,6 +97,17 @@ export class Game {
     if (upside) { this.crashTimer += step; }
     else { this.crashTimer = 0; }
     if (this.crashTimer > 1500) { this.crashes++; this.crashTimer = 0; this.respawn(); }
+
+    // 空中時間與乾淨落地獎勵
+    if (this.groundContacts === 0) {
+      this.airMs += step;
+    } else {
+      if (this.airMs > 250) {
+        const level = a < 0.4 || a > (Math.PI * 2 - 0.4); // 落地時車身接近水平
+        if (level) this.airBonus += Math.round(this.airMs / 100);
+      }
+      this.airMs = 0;
+    }
 
     // 完賽：抵達線圖最右端
     const endX = this.terrain.totalWidth;
@@ -98,13 +129,23 @@ export class Game {
 
   get distance() { return Math.max(0, Math.round(this.bike.position.x - this.startX)); }
 
+  // 由 bike.x 反查目前日期、股價、相對首日漲跌幅，供 HUD 使用
+  currentInfo() {
+    const i = this.terrain.xToDay(this.bike.position.x);
+    const price = this.terrain.priceAt(i);
+    const first = this.terrain.priceAt(0);
+    const pct = first ? ((price - first) / first) * 100 : 0;
+    return { date: this.terrain.dates[i] || '', price, pct, airborne: this.airMs > 0 };
+  }
+
   result() {
     return {
       distance: this.distance,
       finished: this.finished,
       coins: this.coinsCollected,
       crashes: this.crashes,
-      score: computeScore({ distance: this.distance, finished: this.finished, coins: this.coinsCollected, crashes: this.crashes }, SCORING),
+      airBonus: this.airBonus,
+      score: computeScore({ distance: this.distance, finished: this.finished, coins: this.coinsCollected, crashes: this.crashes, airBonus: this.airBonus }, SCORING),
     };
   }
 }

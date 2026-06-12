@@ -1361,8 +1361,8 @@ git commit -m "feat: 手機觸控與 RWD 收尾"
 
 - [ ] **Step 1: 跑全部單元測試**
 
-Run: `node --test tests/`
-Expected: profanity(5) + terrain(6) + scoring(4) + leaderboard-core(3) 全 PASS。
+Run: `node --test tests/*.test.js`（注意：用 glob 形式；`node --test tests/` 目錄形式在部分 Node 版本會誤判失敗）
+Expected: profanity(5) + terrain(6) + scoring(4) + leaderboard-core(3) = 18 全 PASS。
 
 - [ ] **Step 2: 完整手動驗收清單**
 

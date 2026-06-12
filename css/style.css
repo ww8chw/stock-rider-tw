@@ -16,12 +16,12 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #0d1117;
 
 #stockCards { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
   max-width: 560px; }
-.stock-card { display: flex; flex-direction: column; align-items: center; gap: 2px;
+#stockCards .stock-card { display: flex; flex-direction: column; align-items: center; gap: 2px;
   min-width: 120px; padding: 14px 18px; border-radius: 12px; cursor: pointer;
   background: #161b22; border: 1px solid #30363d; transition: border-color 0.15s, transform 0.1s; }
-.stock-card:hover { border-color: #e23b3b; transform: translateY(-2px); }
-.stock-card .ticker { font-size: 14px; color: #8b949e; }
-.stock-card .name { font-size: 18px; font-weight: 700; color: #e6edf3; }
+#stockCards .stock-card:hover { border-color: #e23b3b; transform: translateY(-2px); }
+#stockCards .stock-card .ticker { font-size: 14px; color: #8b949e; }
+#stockCards .stock-card .name { font-size: 18px; font-weight: 700; color: #e6edf3; }
 
 #hud { position: fixed; top: 10px; left: 10px; display: flex; flex-direction: column;
   gap: 6px; font-size: 16px; background: rgba(0,0,0,0.4); padding: 8px 14px; border-radius: 8px; }

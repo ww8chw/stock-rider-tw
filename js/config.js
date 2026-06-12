@@ -15,6 +15,7 @@ export const SCORING = {
   finishBonus: 1000,
   coinPoints: 50,
   crashPenalty: 200,
+  airPoints: 5,        // 每單位空中特技獎勵
 };
 
 export const COLORS = {

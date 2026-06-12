@@ -19,3 +19,10 @@ test('翻車扣分', () => {
 test('分數不為負', () => {
   assert.strictEqual(computeScore({ distance: 100, finished: false, coins: 0, crashes: 10 }, W), 0);
 });
+
+test('空中特技獎勵計入分數', () => {
+  const w = { ...W, airPoints: 5 };
+  const base = computeScore({ distance: 100, finished: false, coins: 0, crashes: 0, airBonus: 0 }, w);
+  const withAir = computeScore({ distance: 100, finished: false, coins: 0, crashes: 0, airBonus: 10 }, w);
+  assert.strictEqual(withAir - base, 50);
+});

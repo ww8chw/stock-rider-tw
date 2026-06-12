@@ -21,8 +21,13 @@ export const SCORING = {
 export const COLORS = {
   up: '#e23b3b',       // 台股紅漲
   down: '#1f9d55',     // 台股綠跌
-  sky: '#0d1117',
+  sky: '#0d1117',      // 深色背景
+  track: '#38bdf8',    // 發光賽道線（霓虹青）
+  ground: '#161b22',   // 賽道下方填色
+  wick: '#8b949e',     // 蠟燭影線
   bike: '#f4c542',
+  rider: '#e23b3b',    // 紅衣騎士
+  nitro: '#ff8c1a',    // 氮氣噴焰
   coin: '#ffd54f',
   hud: '#e6edf3',
 };

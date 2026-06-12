@@ -32,10 +32,13 @@ export function buildTerrain(input, opts) {
   const prices = data.closes;
 
   // 1. 正規化價格到 [baseY, baseY+worldHeight]（蠟燭沿用同一映射以對齊賽道線）
+  //    採對數刻度：長期暴漲股（如長榮 22→560）的每日%波動才會等比例可見，早期不會被壓成一條線。
+  const safeLog = (p) => Math.log(Math.max(p, 1e-6)); // 防 log(0)/負值（實際股價不會發生）
   const min = Math.min(...prices);
   const max = Math.max(...prices);
-  const range = max - min || 1; // 防除以 0（平坦）
-  const priceToY = (p) => baseY + ((p - min) / range) * worldHeight;
+  const logMin = safeLog(min);
+  const logRange = (safeLog(max) - logMin) || 1; // 防除以 0（平坦）
+  const priceToY = (p) => baseY + ((safeLog(p) - logMin) / logRange) * worldHeight;
   const normY = prices.map(priceToY);
 
   // 2. 移動平均平滑

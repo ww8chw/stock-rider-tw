@@ -67,13 +67,14 @@ export class Game {
 
   update(input, dtMs) {
     if (!this.running) return;
+    const step = Math.min(dtMs, 32);
     this.bike.applyInput(input);
-    Engine.update(this.engine, Math.min(dtMs, 32));
+    Engine.update(this.engine, step);
 
     // 翻車：車身角度接近上下顛倒持續一段時間
     const a = Math.abs(((this.bike.angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2));
     const upside = a > 2.2 && a < 4.0;
-    if (upside) { this.crashTimer += dtMs; }
+    if (upside) { this.crashTimer += step; }
     else { this.crashTimer = 0; }
     if (this.crashTimer > 1500) { this.crashes++; this.crashTimer = 0; this.respawn(); }
 
@@ -83,8 +84,8 @@ export class Game {
       this.finished = true; this.running = false;
       this.onFinish && this.onFinish(this.result());
     }
-    // 掉出地形下方 → 視為翻車重生
-    if (-this.bike.position.y < -200) { this.crashes++; this.respawn(); }
+    // 掉出地形下方 → 視為翻車重生（Matter y 往下為正，超過 200 表示墜落）
+    if (this.bike.position.y > 200) { this.crashes++; this.respawn(); }
   }
 
   respawn() {

@@ -19,7 +19,13 @@ let lastT = 0;
 async function initMenu() {
   const stocks = await provider.list();
   const sel = el('stockSelect');
-  sel.innerHTML = stocks.map((s) => `<option value="${s.ticker}">${s.ticker} ${s.name}</option>`).join('');
+  sel.replaceChildren();
+  for (const s of stocks) {
+    const opt = document.createElement('option');
+    opt.value = s.ticker;
+    opt.textContent = `${s.ticker} ${s.name}`;
+    sel.appendChild(opt);
+  }
 }
 
 async function startGame(ticker) {
@@ -67,9 +73,23 @@ async function showResult(result) {
 
 async function refreshLeaderboard() {
   const rows = await leaderboard.top(currentStock.ticker, 10);
-  el('leaderboardList').innerHTML = rows.length
-    ? rows.map((r) => `<li><span>${r.nickname}</span><span>${r.score}</span></li>`).join('')
-    : '<li>尚無紀錄（或排行榜未設定）</li>';
+  const list = el('leaderboardList');
+  list.replaceChildren();
+  if (!rows.length) {
+    const li = document.createElement('li');
+    li.textContent = '尚無紀錄（或排行榜未設定）';
+    list.appendChild(li);
+    return;
+  }
+  for (const r of rows) {
+    const li = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = r.nickname;
+    const score = document.createElement('span');
+    score.textContent = String(Number(r.score) || 0);
+    li.append(name, score);
+    list.appendChild(li);
+  }
 }
 
 el('startBtn').addEventListener('click', () => startGame(el('stockSelect').value));

@@ -1,4 +1,8 @@
 [
+  { "ticker": "TWII", "name": "加權指數", "file": "TWII.json" },
+  { "ticker": "0050", "name": "元大台灣50", "file": "0050.json" },
+  { "ticker": "006208", "name": "富邦台50", "file": "006208.json" },
+  { "ticker": "0056", "name": "元大高股息", "file": "0056.json" },
   { "ticker": "2330", "name": "台積電", "file": "2330.json" },
   { "ticker": "2454", "name": "聯發科", "file": "2454.json" },
   { "ticker": "2603", "name": "長榮", "file": "2603.json" }

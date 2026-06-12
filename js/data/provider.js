@@ -12,7 +12,10 @@ export class BundledProvider {
     if (!meta) throw new Error(`找不到內建股票 ${ticker}`);
     const res = await fetch(BASE + meta.file);
     const data = await res.json();
-    return { ticker: data.ticker, name: data.name, dates: data.dates, closes: data.closes };
+    return {
+      ticker: data.ticker, name: data.name, dates: data.dates,
+      opens: data.opens, highs: data.highs, lows: data.lows, closes: data.closes,
+    };
   }
 }
 

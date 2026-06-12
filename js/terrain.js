@@ -24,14 +24,19 @@ function catmullRom(p0, p1, p2, p3, t) {
   );
 }
 
-export function buildTerrain(prices, opts) {
+export function buildTerrain(input, opts) {
   const { dxPerDay, worldHeight, baseY, smoothWindow, subdivisions, maxSlope } = opts;
 
-  // 1. 正規化價格到 [baseY, baseY+worldHeight]
+  // 接受純收盤陣列（向後相容）或含 OHLC 的 stockData 物件
+  const data = Array.isArray(input) ? { closes: input } : input;
+  const prices = data.closes;
+
+  // 1. 正規化價格到 [baseY, baseY+worldHeight]（蠟燭沿用同一映射以對齊賽道線）
   const min = Math.min(...prices);
   const max = Math.max(...prices);
   const range = max - min || 1; // 防除以 0（平坦）
-  const normY = prices.map((p) => baseY + ((p - min) / range) * worldHeight);
+  const priceToY = (p) => baseY + ((p - min) / range) * worldHeight;
+  const normY = prices.map(priceToY);
 
   // 2. 移動平均平滑
   const smoothY = movingAverage(normY, smoothWindow);
@@ -83,5 +88,25 @@ export function buildTerrain(prices, opts) {
     }
   }
 
-  return { points, segments, coins, totalWidth: points[points.length - 1].x };
+  // 7. 蠟燭（與賽道線同一 x/y 映射），供渲染真實 K 線
+  const dayToX = (i) => i * dxPerDay;
+  const xToDay = (x) => Math.max(0, Math.min(prices.length - 1, Math.round(x / dxPerDay)));
+  const priceAt = (i) => prices[Math.max(0, Math.min(prices.length - 1, i))];
+  const hasOHLC = Array.isArray(data.opens) && Array.isArray(data.highs) && Array.isArray(data.lows);
+  const candles = hasOHLC ? prices.map((c, i) => ({
+    x: dayToX(i),
+    dayIndex: i,
+    openY: priceToY(data.opens[i]),
+    highY: priceToY(data.highs[i]),
+    lowY: priceToY(data.lows[i]),
+    closeY: priceToY(c),
+    dir: c >= data.opens[i] ? 'up' : 'down',
+  })) : [];
+
+  return {
+    points, segments, coins,
+    totalWidth: points[points.length - 1].x,
+    candles, dayToX, xToDay, priceAt,
+    dates: data.dates || [],
+  };
 }

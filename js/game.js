@@ -22,7 +22,7 @@ export class Game {
     Engine.clear(this.engine);
     this.coinsCollected = 0; this.crashes = 0; this.crashTimer = 0; this.finished = false;
 
-    this.terrain = buildTerrain(stockData.closes, TERRAIN);
+    this.terrain = buildTerrain(stockData, TERRAIN);
     this.startX = 0;
 
     // 地形：用相鄰頂點建立一連串細長矩形（貼合斜坡）

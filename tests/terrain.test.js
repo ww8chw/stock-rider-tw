@@ -46,3 +46,30 @@ test('單一價格不崩潰（平坦地形）', () => {
   assert.ok(points.length > 0);
   for (const p of points) assert.ok(Number.isFinite(p.y));
 });
+
+test('蠟燭數量、方向、對齊與反查', () => {
+  const data = {
+    closes: [10, 12, 11, 13],
+    opens: [9, 11, 12, 11],
+    highs: [11, 13, 12.5, 13.5],
+    lows: [8.5, 10.5, 10.5, 10.5],
+    dates: ['2020-01-01', '2020-01-02', '2020-01-03', '2020-01-06'],
+  };
+  const t = buildTerrain(data, opts);
+  assert.equal(t.candles.length, 4);
+  assert.equal(t.candles[0].dir, 'up'); // 10 >= 9
+  assert.equal(t.candles[2].dir, 'down'); // 11 < 12
+  for (let i = 0; i < 4; i++) {
+    assert.ok(Math.abs(t.candles[i].x - t.dayToX(i)) < 1e-6, `candle x 對齊 @${i}`);
+    assert.ok(t.candles[i].highY >= t.candles[i].lowY, `highY>=lowY @${i}`);
+    assert.equal(t.xToDay(t.dayToX(i)), i);
+    assert.equal(t.priceAt(i), data.closes[i]);
+  }
+  assert.equal(t.dates[1], '2020-01-02');
+});
+
+test('陣列輸入時無蠟燭（向後相容）', () => {
+  const t = buildTerrain([10, 12, 8], opts);
+  assert.deepEqual(t.candles, []);
+  assert.equal(t.priceAt(1), 12);
+});

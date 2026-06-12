@@ -42,6 +42,9 @@ async function startGame(ticker) {
   el('menu').classList.add('hidden');
   el('result').classList.add('hidden');
   el('hud').classList.remove('hidden');
+  el('gameControls').classList.remove('hidden');
+  el('dateLabel').classList.remove('hidden');
+  el('eventBanner').classList.add('hidden');
   if (window.innerWidth < 900) el('touch').classList.remove('hidden');
   el('hudStock').textContent = `${currentStock.ticker} ${currentStock.name}`;
   lastT = performance.now();
@@ -72,6 +75,15 @@ function loop(t) {
   pctEl.classList.toggle('down', info.pct < 0);
   el('hudAir').classList.toggle('hidden', !info.airborne);
   el('nitroFill').style.width = `${game.nitroFuel}%`;
+  el('dateLabel').textContent = info.date;
+
+  const banner = el('eventBanner');
+  if (game.banner && game.elapsedMs < game.banner.untilMs) {
+    banner.textContent = `${game.banner.emoji} ${game.banner.label}`;
+    banner.classList.remove('hidden');
+  } else {
+    banner.classList.add('hidden');
+  }
 
   if (game.running) rafId = requestAnimationFrame(loop);
 }
@@ -81,9 +93,24 @@ async function onFinish(result) {
   showResult(result);
 }
 
-async function showResult(result) {
+function hideGameUI() {
   el('hud').classList.add('hidden');
   el('touch').classList.add('hidden');
+  el('gameControls').classList.add('hidden');
+  el('dateLabel').classList.add('hidden');
+  el('eventBanner').classList.add('hidden');
+}
+
+function quitToMenu() {
+  game.running = false;
+  cancelAnimationFrame(rafId);
+  hideGameUI();
+  el('result').classList.add('hidden');
+  el('menu').classList.remove('hidden');
+}
+
+async function showResult(result) {
+  hideGameUI();
   el('result').classList.remove('hidden');
   el('resultTitle').textContent = result.finished ? '抵達現價，完賽！' : '結束';
   el('resultScore').textContent = `分數 ${result.score}（距離 ${result.distance}、金幣 ${result.coins}、翻車 ${result.crashes}）`;
@@ -117,10 +144,9 @@ async function refreshLeaderboard() {
 }
 
 el('retryBtn').addEventListener('click', () => startGame(currentStock.ticker));
-el('menuBtn').addEventListener('click', () => {
-  el('result').classList.add('hidden');
-  el('menu').classList.remove('hidden');
-});
+el('menuBtn').addEventListener('click', quitToMenu);
+el('restartBtn').addEventListener('click', () => startGame(currentStock.ticker));
+el('quitBtn').addEventListener('click', quitToMenu);
 
 el('submitScoreBtn').addEventListener('click', async () => {
   const name = el('nicknameInput').value;

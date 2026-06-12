@@ -1,5 +1,5 @@
 // js/render.js — Canvas 繪製（深色 + 真實 K 線蠟燭 + 發光賽道線 + 向量越野車 + 迷你地圖）
-import { COLORS } from './config.js';
+import { COLORS, TERRAIN } from './config.js';
 
 export class Renderer {
   constructor(canvas) {
@@ -30,7 +30,9 @@ export class Renderer {
     this.drawCandles(ctx, game.terrain, camX, W);
     this.drawTrackLine(ctx, game.terrain);
     this.drawCoins(ctx, game.coinBodies);
+    this.drawEvents(ctx, game, camX, W, camY);
     this.drawBike(ctx, game.bike, game.nitroActive);
+    this.drawPopups(ctx, game);
 
     ctx.restore();
 
@@ -44,19 +46,23 @@ export class Renderer {
     const spacing = candles.length > 1 ? candles[1].x - candles[0].x : 14;
     const bodyW = Math.max(2, spacing * 0.6);
     const left = camX - 40, right = camX + W + 40;
+    const s = TERRAIN.candleScale || 1;
     for (const c of candles) {
       if (c.x < left || c.x > right) continue;
+      // 以收盤為錨點放大，收盤仍貼齊賽道，K 棒整體拉長 s 倍
+      const amp = (y) => c.closeY + (y - c.closeY) * s;
+      const highY = amp(c.highY), lowY = amp(c.lowY), openY = amp(c.openY);
       const color = c.dir === 'up' ? COLORS.up : COLORS.down;
       // 影線
       ctx.strokeStyle = color;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(c.x, -c.highY);
-      ctx.lineTo(c.x, -c.lowY);
+      ctx.moveTo(c.x, -highY);
+      ctx.lineTo(c.x, -lowY);
       ctx.stroke();
       // 實體
-      const topY = -Math.max(c.openY, c.closeY);
-      const botY = -Math.min(c.openY, c.closeY);
+      const topY = -Math.max(openY, c.closeY);
+      const botY = -Math.min(openY, c.closeY);
       ctx.fillStyle = color;
       ctx.fillRect(c.x - bodyW / 2, topY, bodyW, Math.max(1, botY - topY));
     }
@@ -105,6 +111,62 @@ export class Renderer {
       ctx.fill();
       ctx.restore();
     }
+  }
+
+  // 歷史事件旗幟：在賽道對應 x 立一根旗桿 + emoji + 標籤
+  drawEvents(ctx, game, camX, W, camY) {
+    const events = game.events;
+    if (!events || !events.length) return;
+    const left = camX - 60, right = camX + W + 60;
+    for (const e of events) {
+      if (e.x < left || e.x > right) continue;
+      const groundY = -e.y;            // 賽道表面（螢幕座標）
+      const topY = groundY - 130;      // 旗桿頂
+      ctx.save();
+      // 旗桿
+      ctx.strokeStyle = 'rgba(230,237,243,0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(e.x, groundY);
+      ctx.lineTo(e.x, topY);
+      ctx.stroke();
+      // 旗面
+      ctx.fillStyle = 'rgba(226,59,59,0.85)';
+      ctx.beginPath();
+      ctx.moveTo(e.x, topY);
+      ctx.lineTo(e.x + 92, topY + 11);
+      ctx.lineTo(e.x, topY + 22);
+      ctx.closePath();
+      ctx.fill();
+      // emoji + 標籤
+      ctx.textBaseline = 'middle';
+      ctx.font = '16px sans-serif';
+      ctx.fillText(e.emoji, e.x + 6, topY + 11);
+      ctx.font = '13px -apple-system, "PingFang TC", sans-serif';
+      ctx.fillStyle = '#fff';
+      ctx.fillText(e.label, e.x + 26, topY + 11);
+      ctx.restore();
+    }
+  }
+
+  // 特技浮動加分：在世界座標顯示「+N」並隨時間上浮、淡出
+  drawPopups(ctx, game) {
+    const popups = game.popups;
+    if (!popups || !popups.length) return;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const p of popups) {
+      const alpha = Math.max(0, 1 - p.age / p.life);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = COLORS.coin;
+      ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+      ctx.lineWidth = 3;
+      ctx.font = 'bold 22px -apple-system, "PingFang TC", sans-serif';
+      ctx.strokeText(p.text, p.x, p.y);
+      ctx.fillText(p.text, p.x, p.y);
+    }
+    ctx.restore();
   }
 
   // 向量越野摩托車 + 紅衣騎士

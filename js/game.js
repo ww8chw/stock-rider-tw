@@ -2,6 +2,7 @@
 import { buildTerrain } from './terrain.js';
 import { createBike } from './bike.js';
 import { computeScore } from './scoring.js';
+import { resolveEvents } from './events.js';
 import { TERRAIN, SCORING } from './config.js';
 
 const { Engine, World, Bodies, Body, Events, Composite, Vector } = Matter;
@@ -23,9 +24,22 @@ export class Game {
     this.coinsCollected = 0; this.crashes = 0; this.crashTimer = 0; this.finished = false;
     this.nitroFuel = 100; this.elapsedMs = 0; this.airBonus = 0; this.airMs = 0;
     this.nitroActive = false; this.groundContacts = 0;
+    this.airStartX = 0; this.airSpin = 0; this._prevAngle = 0;
+    this.popups = []; this.banner = null;
 
     this.terrain = buildTerrain(stockData, TERRAIN);
     this.startX = 0;
+
+    // 歷史事件：對應到賽道 x，並取最近賽道點的高度立旗
+    this.events = resolveEvents(this.terrain.dates).map((e) => {
+      const x = this.terrain.dayToX(e.dayIndex);
+      let best = this.terrain.points[0], bd = Infinity;
+      for (const p of this.terrain.points) {
+        const d = Math.abs(p.x - x);
+        if (d < bd) { bd = d; best = p; }
+      }
+      return { x, y: best.y, emoji: e.emoji, label: e.label, triggered: false };
+    });
 
     // 地形：用相鄰頂點建立一連串細長矩形（貼合斜坡）
     const ground = [];
@@ -98,16 +112,52 @@ export class Game {
     else { this.crashTimer = 0; }
     if (this.crashTimer > 1500) { this.crashes++; this.crashTimer = 0; this.respawn(); }
 
-    // 空中時間與乾淨落地獎勵
+    // 空中：累積時間、水平移動距離、旋轉量（供翻圈/長跳判定）
     if (this.groundContacts === 0) {
+      if (this.airMs === 0) {            // 剛離地
+        this.airStartX = this.bike.position.x;
+        this.airSpin = 0;
+        this._prevAngle = this.bike.angle;
+      }
       this.airMs += step;
+      let d = this.bike.angle - this._prevAngle; // 正規化角度增量到 [-π, π]
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      this.airSpin += d;
+      this._prevAngle = this.bike.angle;
     } else {
+      // 落地：水平且滯空夠久才計分
       if (this.airMs > 250) {
-        const level = a < 0.4 || a > (Math.PI * 2 - 0.4); // 落地時車身接近水平
-        if (level) this.airBonus += Math.round(this.airMs / 100);
+        const level = a < 0.5 || a > (Math.PI * 2 - 0.5);
+        if (level) {
+          const dist = Math.abs(this.bike.position.x - this.airStartX);
+          const flips = Math.floor(Math.abs(this.airSpin) / (Math.PI * 2));
+          let units = Math.round(this.airMs / 100);   // 滯空時間
+          const tags = [];
+          if (flips >= 1) { units += flips * 10; tags.push(`翻圈 x${flips}`); }
+          if (dist > 200) { units += Math.round(dist / 30); tags.push('大跳'); }
+          if (units > 0) {
+            this.airBonus += units;
+            const pts = units * (SCORING.airPoints || 1);
+            const text = tags.length ? `${tags.join(' ')} +${pts}` : `+${pts}`;
+            this.addPopup(text);
+          }
+        }
       }
       this.airMs = 0;
     }
+
+    // 觸發歷史事件橫幅（騎到事件 x 第一次）
+    for (const e of this.events) {
+      if (!e.triggered && this.bike.position.x >= e.x) {
+        e.triggered = true;
+        this.banner = { emoji: e.emoji, label: e.label, untilMs: this.elapsedMs + 3000 };
+      }
+    }
+
+    // 浮動加分隨時間上浮、淡出
+    for (const p of this.popups) { p.age += step; p.y -= step * 0.03; }
+    this.popups = this.popups.filter((p) => p.age < p.life);
 
     // 完賽：抵達線圖最右端
     const endX = this.terrain.totalWidth;
@@ -117,6 +167,11 @@ export class Game {
     }
     // 掉出地形下方 → 視為翻車重生（Matter y 往下為正，超過 200 表示墜落）
     if (this.bike.position.y > 200) { this.crashes++; this.respawn(); }
+  }
+
+  // 在車身上方加一個浮動加分（世界座標，y 往上為負）
+  addPopup(text) {
+    this.popups.push({ text, x: this.bike.position.x, y: this.bike.position.y - 40, age: 0, life: 1200 });
   }
 
   respawn() {

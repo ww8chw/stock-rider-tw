@@ -6,9 +6,10 @@ export const TERRAIN = {
   dxPerDay: 14,        // 每個交易日的水平像素
   worldHeight: 520,    // 價格正規化後的高度範圍（像素）
   baseY: 80,           // 地形底部留白
-  smoothWindow: 5,     // 移動平均視窗
+  smoothWindow: 1,     // 1 = 不做移動平均，賽道完全貼合原始 K 線收盤
   subdivisions: 6,     // 相鄰兩日之間插值點數（越大越平滑）
-  maxSlope: 1.6,       // 限制相鄰頂點最大 |dy/dx|，避免太陡卡車
+  maxSlope: 100,       // 幾乎不限制斜率：保留原始 K 線陡峭坡度（不顧慮可否騎上）
+  candleScale: 5,      // 蠟燭以收盤為錨點放大倍率（讓 K 棒更明顯）
 };
 
 export const SCORING = {

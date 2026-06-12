@@ -3,11 +3,13 @@ import { getProvider } from './data/provider.js';
 import { Game } from './game.js';
 import { Renderer } from './render.js';
 import { createInput } from './input.js';
+import { SupabaseLeaderboard } from './leaderboard.js';
 
 const provider = getProvider();
 const renderer = new Renderer(document.getElementById('game'));
 const input = createInput();
 const game = new Game();
+const leaderboard = new SupabaseLeaderboard();
 
 const el = (id) => document.getElementById(id);
 let currentStock = null;
@@ -49,16 +51,25 @@ async function onFinish(result) {
   showResult(result);
 }
 
-function showResult(result) {
+async function showResult(result) {
   el('hud').classList.add('hidden');
   el('touch').classList.add('hidden');
   el('result').classList.remove('hidden');
   el('resultTitle').textContent = result.finished ? '抵達現價，完賽！' : '結束';
   el('resultScore').textContent = `分數 ${result.score}（距離 ${result.distance}、金幣 ${result.coins}、翻車 ${result.crashes}）`;
-  el('nicknameBox').classList.add('hidden');
-  el('leaderboardList').innerHTML = '';
-  // 排行榜整合於 Task 12
   window.__lastResult = result;
+
+  const isTop3 = await leaderboard.qualifies(currentStock.ticker, result.score);
+  el('nicknameBox').classList.toggle('hidden', !isTop3);
+  el('nicknameError').classList.add('hidden');
+  await refreshLeaderboard();
+}
+
+async function refreshLeaderboard() {
+  const rows = await leaderboard.top(currentStock.ticker, 10);
+  el('leaderboardList').innerHTML = rows.length
+    ? rows.map((r) => `<li><span>${r.nickname}</span><span>${r.score}</span></li>`).join('')
+    : '<li>尚無紀錄（或排行榜未設定）</li>';
 }
 
 el('startBtn').addEventListener('click', () => startGame(el('stockSelect').value));
@@ -66,6 +77,18 @@ el('retryBtn').addEventListener('click', () => startGame(currentStock.ticker));
 el('menuBtn').addEventListener('click', () => {
   el('result').classList.add('hidden');
   el('menu').classList.remove('hidden');
+});
+
+el('submitScoreBtn').addEventListener('click', async () => {
+  const name = el('nicknameInput').value;
+  const res = await leaderboard.submit(currentStock.ticker, name, window.__lastResult);
+  if (!res.ok) {
+    el('nicknameError').textContent = res.error;
+    el('nicknameError').classList.remove('hidden');
+    return;
+  }
+  el('nicknameBox').classList.add('hidden');
+  await refreshLeaderboard();
 });
 
 initMenu();

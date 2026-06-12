@@ -1,11 +1,12 @@
 // js/input.js — 統一鍵盤 / 觸控輸入
 export function createInput() {
-  const state = { throttle: false, brake: false, leanLeft: false, leanRight: false, jump: false };
+  const state = { throttle: false, brake: false, leanLeft: false, leanRight: false, jump: false, nitro: false };
 
   const keyMap = {
     ArrowUp: 'throttle', ArrowDown: 'brake',
     ArrowLeft: 'leanLeft', ArrowRight: 'leanRight',
     Space: 'jump',
+    ShiftLeft: 'nitro', ShiftRight: 'nitro', KeyN: 'nitro',
   };
 
   function onKey(down) {

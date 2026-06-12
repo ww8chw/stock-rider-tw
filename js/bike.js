@@ -25,17 +25,24 @@ export function createBike(world, x, y) {
   Composite.add(world, [rearWheel, frontWheel, body, c1, c2, c3, c4]);
 
   const MAX_SPEED = 0.55;   // 後輪角速度上限
+  const NITRO_MAX_SPEED = 0.85; // 氮氣時放寬上限
   const TORQUE = 0.0009;
   const LEAN = 0.06;
 
   return {
     body, rearWheel, frontWheel,
     applyInput(s) {
-      if (s.throttle && rearWheel.angularVelocity < MAX_SPEED) {
+      const topSpeed = s.nitro ? NITRO_MAX_SPEED : MAX_SPEED;
+      if (s.throttle && rearWheel.angularVelocity < topSpeed) {
         Body.setAngularVelocity(rearWheel, rearWheel.angularVelocity + 0.08);
       }
       if (s.brake) {
         Body.setAngularVelocity(rearWheel, rearWheel.angularVelocity * 0.85);
+      }
+      // 氮氣：沿車身朝前施加額外推力（油量由 game 控管，耗盡時 game 會把 s.nitro 設為 false）
+      if (s.nitro) {
+        const a = body.angle;
+        Body.applyForce(body, body.position, { x: Math.cos(a) * 0.015, y: Math.sin(a) * 0.015 });
       }
       if (s.leanLeft) Body.setAngularVelocity(body, body.angularVelocity - LEAN);
       if (s.leanRight) Body.setAngularVelocity(body, body.angularVelocity + LEAN);

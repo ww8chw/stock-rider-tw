@@ -36,7 +36,8 @@ export class Game {
       const len = Math.hypot(dx, dy);
       const angle = Math.atan2(dy, dx);
       // 世界 y 越大越高 → Matter 畫面 y 需相反，這裡統一用「Matter y = -worldY」
-      const seg = Bodies.rectangle(cx, -cy, len, 24, { isStatic: true, friction: 1, angle: -angle, label: 'ground' });
+      // 地形矩形厚 24，往下移半厚度(12)使「頂面」對齊渲染的頂點線，避免車子看起來浮空
+      const seg = Bodies.rectangle(cx, -cy + 12, len, 24, { isStatic: true, friction: 1, angle: -angle, label: 'ground' });
       ground.push(seg);
     }
     Composite.add(this.engine.world, ground);

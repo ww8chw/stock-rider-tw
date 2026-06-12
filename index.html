@@ -21,10 +21,20 @@
 
   <!-- HUD -->
   <div id="hud" class="hidden">
-    <span id="hudStock"></span>
-    <span id="hudDistance">距離 0</span>
-    <span id="hudCoins">金幣 0</span>
-    <span id="hudScore">分數 0</span>
+    <div class="hud-row">
+      <span id="hudStock"></span>
+      <span id="hudDate"></span>
+      <span id="hudPrice"></span>
+      <span id="hudPct"></span>
+    </div>
+    <div class="hud-row">
+      <span id="hudTime">00:00</span>
+      <span id="hudDistance">距離 0</span>
+      <span id="hudCoins">金幣 0</span>
+      <span id="hudScore">分數 0</span>
+      <span id="hudAir" class="hidden">空中！</span>
+    </div>
+    <div id="nitroBar"><div id="nitroFill"></div></div>
   </div>
 
   <!-- 手機觸控 -->
@@ -36,6 +46,7 @@
     <div class="touch-right">
       <button data-act="brake">煞</button>
       <button data-act="jump">跳</button>
+      <button data-act="nitro">氮</button>
       <button data-act="throttle">油</button>
     </div>
   </div>

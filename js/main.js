@@ -42,6 +42,11 @@ async function startGame(ticker) {
   loop(lastT);
 }
 
+function fmtTime(ms) {
+  const s = Math.floor(ms / 1000);
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
 function loop(t) {
   const dt = t - lastT; lastT = t;
   game.update(input, dt);
@@ -49,6 +54,18 @@ function loop(t) {
   el('hudDistance').textContent = `距離 ${game.distance}`;
   el('hudCoins').textContent = `金幣 ${game.coinsCollected}`;
   el('hudScore').textContent = `分數 ${game.result().score}`;
+  el('hudTime').textContent = fmtTime(game.elapsedMs);
+
+  const info = game.currentInfo();
+  el('hudDate').textContent = info.date;
+  el('hudPrice').textContent = info.price ? info.price.toFixed(2) : '';
+  const pctEl = el('hudPct');
+  pctEl.textContent = `${info.pct >= 0 ? '+' : ''}${info.pct.toFixed(1)}%`;
+  pctEl.classList.toggle('up', info.pct >= 0);
+  pctEl.classList.toggle('down', info.pct < 0);
+  el('hudAir').classList.toggle('hidden', !info.airborne);
+  el('nitroFill').style.width = `${game.nitroFuel}%`;
+
   if (game.running) rafId = requestAnimationFrame(loop);
 }
 

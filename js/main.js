@@ -18,13 +18,20 @@ let lastT = 0;
 
 async function initMenu() {
   const stocks = await provider.list();
-  const sel = el('stockSelect');
-  sel.replaceChildren();
+  const cards = el('stockCards');
+  cards.replaceChildren();
   for (const s of stocks) {
-    const opt = document.createElement('option');
-    opt.value = s.ticker;
-    opt.textContent = `${s.ticker} ${s.name}`;
-    sel.appendChild(opt);
+    const card = document.createElement('button');
+    card.className = 'stock-card';
+    const name = document.createElement('span');
+    name.className = 'name';
+    name.textContent = s.name;
+    const ticker = document.createElement('span');
+    ticker.className = 'ticker';
+    ticker.textContent = s.ticker;
+    card.append(name, ticker);
+    card.addEventListener('click', () => startGame(s.ticker));
+    cards.appendChild(card);
   }
 }
 
@@ -109,7 +116,6 @@ async function refreshLeaderboard() {
   }
 }
 
-el('startBtn').addEventListener('click', () => startGame(el('stockSelect').value));
 el('retryBtn').addEventListener('click', () => startGame(currentStock.ticker));
 el('menuBtn').addEventListener('click', () => {
   el('result').classList.add('hidden');

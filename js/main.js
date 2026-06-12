@@ -91,4 +91,8 @@ el('submitScoreBtn').addEventListener('click', async () => {
   await refreshLeaderboard();
 });
 
+window.addEventListener('resize', () => {
+  if (game.running && window.innerWidth < 900) el('touch').classList.remove('hidden');
+});
+
 initMenu();

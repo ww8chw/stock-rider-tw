@@ -1,0 +1,2 @@
+# 純 Python 標準函式庫，無第三方相依。
+# 此檔僅用於讓 Railway / Nixpacks 偵測為 Python 專案。

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-# 開發用靜態伺服器：強制不快取，避免瀏覽器沿用舊的 ES module / JSON 造成改了看不到。
+# 靜態伺服器：強制不快取，避免瀏覽器沿用舊的 ES module / JSON 造成改了看不到。
+# 本機開發與 Railway 等 PaaS 共用：埠號優先吃 argv[1]，其次環境變數 PORT，最後預設 8766。
+import os
 import sys
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 
@@ -19,5 +21,5 @@ class NoCacheHandler(SimpleHTTPRequestHandler):
 
 
 if __name__ == '__main__':
-    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8766
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get('PORT', 8766))
     HTTPServer(('', port), NoCacheHandler).serve_forever()

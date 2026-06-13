@@ -58,6 +58,17 @@ export function createBike(world, x, y) {
           Body.applyForce(frontWheel, frontWheel.position, { x: 0.05, y: 0 });
         }
       }
+      // 接地防翻穩定器：後輪驅動的扭矩會把車頭撬起 → 連續後仰翻圈（打滾／開頭就翻）。
+      // 只在傾角超過 DEAD(~26°) 才介入，把車身拉回；一般可騎地形坡度 ≤22° 不受影響。
+      if (!s.airborne) {
+        let an = ((body.angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        if (an > Math.PI) an -= Math.PI * 2; // 正規化到 [-π, π]
+        const DEAD = 0.35;
+        if (Math.abs(an) > DEAD) {
+          const over = an - Math.sign(an) * DEAD;
+          Body.setAngularVelocity(body, body.angularVelocity - over * 0.2);
+        }
+      }
       // 姿勢控制（空中也能調整以利平穩落地）
       if (s.leanLeft) Body.setAngularVelocity(body, body.angularVelocity - LEAN);
       if (s.leanRight) Body.setAngularVelocity(body, body.angularVelocity + LEAN);

@@ -86,7 +86,7 @@ export class Game {
 
     // 摩托車：生在起跑平台上（賽道起點左側），保留一段助跑距離
     const first = pts[0];
-    this.bike = createBike(this.engine.world, first.x - 80, -first.y - 60);
+    this.bike = createBike(this.engine.world, first.x - 80, -first.y - 22);
 
     // 碰撞：吃金幣 + 追蹤輪胎接地數（判斷空中）
     Events.on(this.engine, 'collisionStart', (ev) => {

@@ -5,8 +5,9 @@ export function createBike(world, x, y) {
   const group = Body.nextGroup(true); // 同車零件不互相碰撞
   const wheelOpts = { friction: 1, frictionStatic: 2, density: 0.03, collisionFilter: { group } };
 
-  const rearWheel = Bodies.circle(x - 22, y, 16, { ...wheelOpts, label: 'wheel' });
-  const frontWheel = Bodies.circle(x + 22, y, 16, { ...wheelOpts, label: 'wheel' });
+  const WHEEL_R = 16;
+  const rearWheel = Bodies.circle(x - 22, y, WHEEL_R, { ...wheelOpts, label: 'wheel' });
+  const frontWheel = Bodies.circle(x + 22, y, WHEEL_R, { ...wheelOpts, label: 'wheel' });
   const body = Bodies.rectangle(x, y - 8, 64, 16, {
     density: 0.008, collisionFilter: { group }, label: 'chassis',
     chamfer: { radius: 6 },
@@ -14,7 +15,7 @@ export function createBike(world, x, y) {
 
   const stiff = 0.7, len = 0;
   const mk = (a, b, px) => Constraint.create({
-    bodyA: a, bodyB: b, pointA: { x: px, y: 8 }, length: len, stiffness: stiff, damping: 0.2,
+    bodyA: a, bodyB: b, pointA: { x: px, y: 8 }, length: len, stiffness: stiff, damping: 0.7,
   });
   const c1 = mk(body, rearWheel, -22);
   const c2 = mk(body, frontWheel, 22);
@@ -24,31 +25,45 @@ export function createBike(world, x, y) {
 
   Composite.add(world, [rearWheel, frontWheel, body, c1, c2, c3, c4]);
 
-  const MAX_SPEED = 3.6;    // 後輪角速度上限（馬力再 ×3：陡坡更有勁、爬升更快）
+  const MAX_SPEED = 3.6;    // 輪子角速度硬上限（保險用）
   const NITRO_MAX_SPEED = 4.8; // 氮氣時放寬上限
+  const SLIP = 0.8;        // 允許的打滑量：目標轉速 = 純滾動(v/r) + SLIP；越大加速越猛但越容易彈飛
   const LEAN = 0.06;
 
   return {
     body, rearWheel, frontWheel,
     applyInput(s) {
       const topSpeed = s.nitro ? NITRO_MAX_SPEED : MAX_SPEED;
-      if (s.throttle) {
-        // 兩輪驅動：前後輪同時加速，牽引力分散貼地，不會只靠後輪扭力把車頭掀飛
-        if (rearWheel.angularVelocity < topSpeed) Body.setAngularVelocity(rearWheel, rearWheel.angularVelocity + 0.5);
-        if (frontWheel.angularVelocity < topSpeed) Body.setAngularVelocity(frontWheel, frontWheel.angularVelocity + 0.5);
+      if (s.airborne) {
+        // 空中：把兩輪轉速貼合行進速度（純滾動 ω = v / r）。
+        // 否則油門會讓輪子在空中持續轉到極速，落地瞬間胎面遠快於車身 → 摩擦力暴衝把車彈飛。
+        const rollOmega = body.velocity.x / WHEEL_R;
+        Body.setAngularVelocity(rearWheel, rollOmega);
+        Body.setAngularVelocity(frontWheel, rollOmega);
+      } else {
+        if (s.throttle) {
+          // 兩輪驅動 + 受控打滑牽引：目標轉速貼著「純滾動速度 v/r」再加少量打滑，
+          // 不再硬轉到遠高於車速的極速，避免胎面狂滑被摩擦力彈飛。
+          const target = Math.min(topSpeed, body.velocity.x / WHEEL_R + SLIP);
+          for (const w of [rearWheel, frontWheel]) {
+            if (w.angularVelocity < target) Body.setAngularVelocity(w, Math.min(target, w.angularVelocity + 0.5));
+          }
+        }
+        if (s.brake) {
+          Body.setAngularVelocity(rearWheel, rearWheel.angularVelocity * 0.85);
+          Body.setAngularVelocity(frontWheel, frontWheel.angularVelocity * 0.85);
+        }
+        // 氮氣：水平往前猛衝（不只是提高極速）。施力在兩個輪子（貼地處），
+        // 避免從車身上方施力把車頭/車尾掀起來。油量由 game 控管，耗盡時 game 會把 s.nitro 設為 false。
+        if (s.nitro) {
+          Body.applyForce(rearWheel, rearWheel.position, { x: 0.05, y: 0 });
+          Body.applyForce(frontWheel, frontWheel.position, { x: 0.05, y: 0 });
+        }
       }
-      if (s.brake) {
-        Body.setAngularVelocity(rearWheel, rearWheel.angularVelocity * 0.85);
-        Body.setAngularVelocity(frontWheel, frontWheel.angularVelocity * 0.85);
-      }
-      // 氮氣：沿車身朝前施加額外推力（油量由 game 控管，耗盡時 game 會把 s.nitro 設為 false）
-      if (s.nitro) {
-        const a = body.angle;
-        Body.applyForce(body, body.position, { x: Math.cos(a) * 0.015, y: Math.sin(a) * 0.015 });
-      }
+      // 姿勢控制（空中也能調整以利平穩落地）
       if (s.leanLeft) Body.setAngularVelocity(body, body.angularVelocity - LEAN);
       if (s.leanRight) Body.setAngularVelocity(body, body.angularVelocity + LEAN);
-      if (s.jump && Math.abs(body.angularVelocity) < 0.2) {
+      if (s.jump && !s.airborne && Math.abs(body.angularVelocity) < 0.2) {
         Body.applyForce(body, body.position, { x: 0, y: -0.09 });
       }
     },

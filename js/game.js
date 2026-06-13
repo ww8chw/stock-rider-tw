@@ -5,7 +5,7 @@ import { computeScore } from './scoring.js';
 import { resolveEvents } from './events.js';
 import { TERRAIN, SCORING } from './config.js';
 
-const { Engine, World, Bodies, Body, Events, Composite, Vector } = Matter;
+const { Engine, World, Bodies, Body, Events, Composite, Vector, Vertices } = Matter;
 
 export class Game {
   constructor() {
@@ -41,26 +41,39 @@ export class Game {
       return { x, y: best.y, emoji: e.emoji, label: e.label, triggered: false };
     });
 
-    // 地形：用相鄰頂點建立一連串細長矩形（貼合斜坡）
+    // 地形：用相鄰頂點建立「梯形柱」（上緣貼合賽道、左右為垂直邊、底部統一）。
+    // 相鄰梯形共用一條垂直邊、不重疊也不留縫，表面連續無顛簸；
+    // 舊版用旋轉矩形會在每個頂點凸起/凹陷成鋸齒，導致車輪高速時被彈飛。
     const ground = [];
     const pts = this.terrain.points;
+    const GROUND_BOTTOM = 600; // 地形底（Matter y 向下為正；遠低於遊戲區）
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i];
-      const cx = (a.x + b.x) / 2;
-      const cy = (a.y + b.y) / 2;
-      const dx = b.x - a.x, dy = b.y - a.y;
-      const len = Math.hypot(dx, dy);
-      const angle = Math.atan2(dy, dx);
-      // 世界 y 越大越高 → Matter 畫面 y 需相反，這裡統一用「Matter y = -worldY」
-      // 地形矩形厚 24，往下移半厚度(12)使「頂面」對齊渲染的頂點線，避免車子看起來浮空
-      const seg = Bodies.rectangle(cx, -cy + 12, len, 24, { isStatic: true, friction: 1, angle: -angle, label: 'ground' });
+      // 世界 y 越大越高 → Matter 畫面 y 相反（Matter y = -worldY）
+      const verts = [
+        { x: a.x, y: -a.y },
+        { x: b.x, y: -b.y },
+        { x: b.x, y: GROUND_BOTTOM },
+        { x: a.x, y: GROUND_BOTTOM },
+      ];
+      const c = Vertices.centre(verts); // 對齊質心，讓梯形留在原位
+      const seg = Bodies.fromVertices(c.x, c.y, [verts], { isStatic: true, friction: 1, label: 'ground' }, true);
       ground.push(seg);
     }
     // 起跑平台：在賽道最左端左側補一段平地，讓兩輪先落在平面上、有助跑空間，避免後輪卡在邊緣/首根陡蠟燭
+    // 同樣用梯形柱，上緣與賽道首點齊平、無段差
     const PLATFORM_W = 240;
-    const platform = Bodies.rectangle(pts[0].x - PLATFORM_W / 2, -pts[0].y + 12, PLATFORM_W, 24, { isStatic: true, friction: 1, label: 'ground' });
+    const px0 = pts[0].x - PLATFORM_W, ptop = -pts[0].y;
+    const pverts = [
+      { x: px0, y: ptop },
+      { x: pts[0].x, y: ptop },
+      { x: pts[0].x, y: GROUND_BOTTOM },
+      { x: px0, y: GROUND_BOTTOM },
+    ];
+    const pc = Vertices.centre(pverts);
+    const platform = Bodies.fromVertices(pc.x, pc.y, [pverts], { isStatic: true, friction: 1, label: 'ground' }, true);
     ground.push(platform);
-    this.platformLeftX = pts[0].x - PLATFORM_W; // 供渲染畫出起跑平台
+    this.platformLeftX = px0; // 供渲染畫出起跑平台
     Composite.add(this.engine.world, ground);
 
     // 金幣（感測器）
@@ -112,7 +125,7 @@ export class Game {
 
     let steps = 0;
     while (this._accum >= FIXED && steps < 5) {
-      this.bike.applyInput({ ...input, nitro: wantNitro });
+      this.bike.applyInput({ ...input, nitro: wantNitro, airborne: this.groundContacts === 0 });
       Engine.update(this.engine, FIXED);
       this._accum -= FIXED;
       steps++;

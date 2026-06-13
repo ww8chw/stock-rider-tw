@@ -66,12 +66,21 @@ export function createBike(world, x, y) {
         }
       }
       // 接地自動平衡：後輪驅動的扭矩會持續把車頭撬起 → 永遠單輪翹著（打滾／只剩一輪著地）。
-      // 直接朝水平拉一個復位扭矩，讓兩輪都貼地；強度刻意小，地形坡度（≤22°）仍由輪胎接觸力主導，
-      // 所以爬坡/下坡時車身仍會順著地勢傾斜，不會被鎖死成水平。
+      // 關鍵：目標傾角要「相對坡面」而非絕對水平。用兩輪連線估出當下地面坡度，
+      // 再加一份後輪著地偏置（TARGET_PITCH，負=車頭上揚）。否則在爬坡時，鎖定絕對角度
+      // 會把車頭往坡下壓 → 變成前輪挖地。改成相對坡面後，上坡也維持後輪確實著地。
       if (!s.airborne) {
-        let an = ((body.angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-        if (an > Math.PI) an -= Math.PI * 2; // 正規化到 [-π, π]
-        Body.setAngularVelocity(body, body.angularVelocity - (an - TARGET_PITCH) * 0.34);
+        const slope = Math.atan2(
+          frontWheel.position.y - rearWheel.position.y,  // Matter y 向下為正：上坡時前輪較高 → 此值<0
+          frontWheel.position.x - rearWheel.position.x,
+        );
+        // 上坡（slope<0）：目標跟著坡面再加一份較小的後仰偏置 → 後輪確實著地，但不過度翹頭以免衝過坡頂彈飛。
+        // 下坡/平地：夾在絕對 TARGET_PITCH，不跟著坡面把車頭往下栽，否則高速下坡會往前翻。
+        const target = Math.min(slope + TARGET_PITCH * 0.5, TARGET_PITCH);
+        let d = body.angle - target;                     // 正規化角度差到 [-π, π]
+        d = ((d % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        if (d > Math.PI) d -= Math.PI * 2;
+        Body.setAngularVelocity(body, body.angularVelocity - d * 0.34);
       }
       // 姿勢控制（空中也能調整以利平穩落地）
       if (s.leanLeft) Body.setAngularVelocity(body, body.angularVelocity - LEAN);

@@ -4,7 +4,7 @@
     {
       "name": "stockrider",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8766"],
+      "runtimeArgs": ["tools/devserver.py", "8766"],
       "port": 8766
     }
   ]

@@ -1,28 +1,24 @@
 // js/render.js — Canvas 繪製（深色 + 真實 K 線蠟燭 + 發光賽道線 + 向量越野車 + 迷你地圖）
 import { COLORS, TERRAIN } from './config.js';
 
-// 依價格範圍產生圓整的價格刻度。
-// 寬幅（跨 >1.2 個數量級，如信驊 800→19000）用對數 1-2-5；
-// 窄幅（如 00878 約 13→25）用線性 nice-step（目標約 6 條），才不會只剩一條線。
+// 數字取兩位有效數字（讓刻度標籤圓整：339→340、2425→2400、13.2→13）
+function roundSig(x, sig = 2) {
+  if (x <= 0) return 0;
+  const m = Math.pow(10, sig - Math.ceil(Math.log10(x)));
+  return Math.round(x * m) / m;
+}
+
+// 沿對數刻度等距取約 24 段價位（與賽道同為對數映射），
+// 因此不論股價落在哪一段，畫面內都會有數條間距一致的橫線；標籤取整。
 function nicePriceLevels(min, max) {
   if (!(max > min) || min <= 0) return [];
+  const logMin = Math.log(min), span = Math.log(max) - Math.log(min);
+  const N = 24;
   const out = [];
-  if (Math.log10(max / min) > 1.2) {
-    for (let e = Math.floor(Math.log10(min)); e <= Math.ceil(Math.log10(max)); e++) {
-      const dec = Math.pow(10, e);
-      for (const m of [1, 2, 5]) {
-        const v = m * dec;
-        if (v >= min && v <= max) out.push(v);
-      }
-    }
-    return out;
-  }
-  const raw = (max - min) / 6;
-  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
-  const norm = raw / mag;
-  const step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;
-  for (let v = Math.ceil(min / step) * step; v <= max; v += step) {
-    out.push(Math.round(v * 100) / 100);
+  let prev = null;
+  for (let i = 0; i <= N; i++) {
+    const v = roundSig(Math.exp(logMin + (i / N) * span));
+    if (v !== prev) { out.push(v); prev = v; }
   }
   return out;
 }
@@ -59,8 +55,8 @@ export class Renderer {
     ctx.save();
     ctx.translate(-camX, -camY);
 
-    this.drawPriceGrid(ctx, game.terrain, camX, camY, W, H);
     this.drawGround(ctx, game.terrain, camY, H, game.platformLeftX);
+    this.drawPriceGrid(ctx, game.terrain, camX, camY, W, H);
     this.drawCandles(ctx, game.terrain, camX, W);
     this.drawTrackLine(ctx, game.terrain, game.platformLeftX);
     this.drawCoins(ctx, game.coinBodies);
@@ -108,19 +104,21 @@ export class Renderer {
     if (!priceToY) return;
     const levels = nicePriceLevels(terrain.minPrice, terrain.maxPrice);
     ctx.save();
-    ctx.lineWidth = 1;
     ctx.font = '12px -apple-system, "PingFang TC", sans-serif';
     ctx.textBaseline = 'bottom';
     for (const p of levels) {
       const y = -priceToY(p);             // translate 前的 y（螢幕 y = -worldY）
       const screenY = y - camY;
       if (screenY < 0 || screenY > H) continue; // 只畫可見範圍
-      ctx.strokeStyle = 'rgba(230,237,243,0.12)';
+      ctx.setLineDash([6, 8]);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(230,237,243,0.16)';
       ctx.beginPath();
       ctx.moveTo(camX, y);
       ctx.lineTo(camX + W, y);
       ctx.stroke();
-      ctx.fillStyle = 'rgba(230,237,243,0.5)';
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(230,237,243,0.6)';
       ctx.fillText(p.toLocaleString('en-US'), camX + 8, y - 3);
     }
     ctx.restore();

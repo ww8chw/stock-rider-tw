@@ -24,9 +24,8 @@ export function createBike(world, x, y) {
 
   Composite.add(world, [rearWheel, frontWheel, body, c1, c2, c3, c4]);
 
-  const MAX_SPEED = 0.55;   // 後輪角速度上限
-  const NITRO_MAX_SPEED = 0.85; // 氮氣時放寬上限
-  const TORQUE = 0.0009;
+  const MAX_SPEED = 0.95;   // 後輪角速度上限（提高：陡坡也能維持動力、騎起來更順）
+  const NITRO_MAX_SPEED = 1.3; // 氮氣時放寬上限
   const LEAN = 0.06;
 
   return {
@@ -34,7 +33,7 @@ export function createBike(world, x, y) {
     applyInput(s) {
       const topSpeed = s.nitro ? NITRO_MAX_SPEED : MAX_SPEED;
       if (s.throttle && rearWheel.angularVelocity < topSpeed) {
-        Body.setAngularVelocity(rearWheel, rearWheel.angularVelocity + 0.08);
+        Body.setAngularVelocity(rearWheel, rearWheel.angularVelocity + 0.12);
       }
       if (s.brake) {
         Body.setAngularVelocity(rearWheel, rearWheel.angularVelocity * 0.85);

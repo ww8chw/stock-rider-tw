@@ -19,10 +19,17 @@ export class Renderer {
     ctx.fillStyle = COLORS.sky;
     ctx.fillRect(0, 0, W, H);
 
-    // 相機：跟隨車，車置於畫面左 1/3、垂直置中
+    // 相機：跟隨車，車置於畫面左 1/3、垂直置中。對目標做平滑插值，消除物理抖動造成的畫面卡頓
     const bike = game.bike.position;
-    const camX = bike.x - W / 3;
-    const camY = bike.y - H / 2;
+    const targetX = bike.x - W / 3;
+    const targetY = bike.y - H / 2;
+    if (this._camX === undefined || Math.abs(targetX - this._camX) > W || Math.abs(targetY - this._camY) > H) {
+      this._camX = targetX; this._camY = targetY; // 初次或重生瞬移，不插值
+    } else {
+      this._camX += (targetX - this._camX) * 0.15;
+      this._camY += (targetY - this._camY) * 0.15;
+    }
+    const camX = this._camX, camY = this._camY;
     ctx.save();
     ctx.translate(-camX, -camY);
 

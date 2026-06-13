@@ -25,7 +25,7 @@ export class Game {
     this.nitroFuel = 100; this.elapsedMs = 0; this.airBonus = 0; this.airMs = 0;
     this.nitroActive = false; this.groundContacts = 0;
     this.airStartX = 0; this.airSpin = 0; this._prevAngle = 0;
-    this.popups = []; this.banner = null;
+    this.popups = []; this.banner = null; this._accum = 0;
 
     this.terrain = buildTerrain(stockData, TERRAIN);
     this.startX = 0;
@@ -93,7 +93,10 @@ export class Game {
 
   update(input, dtMs) {
     if (!this.running) return;
-    const step = Math.min(dtMs, 32);
+    // 固定時間步：把不規則的影格時間切成等長的物理步，消除卡頓/抖動
+    const FIXED = 1000 / 60;
+    this._accum = (this._accum || 0) + Math.min(dtMs, 100);
+    const step = Math.min(dtMs, 32); // 供計時/空中/淡出等非物理邏輯使用
     this.elapsedMs += step;
 
     // 氮氣：有油才生效；使用中遞減、未用時緩慢回充。不直接改 input（按鍵長按狀態不可被覆寫）。
@@ -102,8 +105,14 @@ export class Game {
     if (wantNitro) this.nitroFuel = Math.max(0, this.nitroFuel - step * 0.05);
     else this.nitroFuel = Math.min(100, this.nitroFuel + step * 0.02);
 
-    this.bike.applyInput({ ...input, nitro: wantNitro });
-    Engine.update(this.engine, step);
+    let steps = 0;
+    while (this._accum >= FIXED && steps < 5) {
+      this.bike.applyInput({ ...input, nitro: wantNitro });
+      Engine.update(this.engine, FIXED);
+      this._accum -= FIXED;
+      steps++;
+    }
+    if (steps === 5) this._accum = 0; // 落後太多時丟棄積欠，避免追趕造成快轉
 
     // 翻車：車身角度接近上下顛倒持續一段時間
     const a = Math.abs(((this.bike.angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2));

@@ -29,7 +29,7 @@ export function createBike(world, x, y) {
   const NITRO_MAX_SPEED = 6.8; // 氮氣時放寬上限
   const SLIP = 0.85;       // 後輪打滑量：目標轉速 = 純滾動(v/r) + SLIP；越大加速越猛、爬坡越有力但越容易彈飛
   const FRONT_SLIP = 0.65; // 前輪打滑量（略小於後輪）：維持兩輪抓地與速度，後輪仍稍微主導
-  const TARGET_PITCH = -0.28; // 接地自動平衡的目標傾角（負=車頭上揚/後輪著地）；由平衡力主導姿態，與驅動力解耦
+  const TARGET_PITCH = -0.30; // 接地自動平衡的目標傾角（負=車頭上揚/後輪著地）；由平衡力主導姿態，與驅動力解耦
   const JUMP_V = 8.5;      // 跳躍瞬間上拋速度
   const LEAN = 0.06;
 
@@ -69,7 +69,7 @@ export function createBike(world, x, y) {
       if (!s.airborne) {
         let an = ((body.angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
         if (an > Math.PI) an -= Math.PI * 2; // 正規化到 [-π, π]
-        Body.setAngularVelocity(body, body.angularVelocity - (an - TARGET_PITCH) * 0.22);
+        Body.setAngularVelocity(body, body.angularVelocity - (an - TARGET_PITCH) * 0.34);
       }
       // 姿勢控制（空中也能調整以利平穩落地）
       if (s.leanLeft) Body.setAngularVelocity(body, body.angularVelocity - LEAN);

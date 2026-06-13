@@ -148,6 +148,14 @@ el('menuBtn').addEventListener('click', quitToMenu);
 el('restartBtn').addEventListener('click', () => startGame(currentStock.ticker));
 el('quitBtn').addEventListener('click', quitToMenu);
 
+// 鍵盤快捷鍵：遊戲進行中按 R 重來
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyR' && game.running && currentStock) {
+    e.preventDefault();
+    startGame(currentStock.ticker);
+  }
+});
+
 el('submitScoreBtn').addEventListener('click', async () => {
   const name = el('nicknameInput').value;
   const res = await leaderboard.submit(currentStock.ticker, name, window.__lastResult);

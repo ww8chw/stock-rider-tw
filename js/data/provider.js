@@ -3,8 +3,9 @@ const BASE = 'js/data/bundled/';
 
 export class BundledProvider {
   async list() {
-    const res = await fetch(BASE + 'index.json');
-    return res.json(); // [{ticker,name,file}]
+    // 清單是會變動的目錄檔，用 no-cache 向伺服器重新驗證，避免新增股票後仍看到舊清單。
+    const res = await fetch(BASE + 'index.json', { cache: 'no-cache' });
+    return res.json(); // [{ticker,name,file,hot?}]
   }
   async load(ticker) {
     const items = await this.list();

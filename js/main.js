@@ -16,23 +16,41 @@ let currentStock = null;
 let rafId = null;
 let lastT = 0;
 
+function makeStockCard(s) {
+  const card = document.createElement('button');
+  card.className = s.hot ? 'stock-card hot' : 'stock-card';
+  const name = document.createElement('span');
+  name.className = 'name';
+  name.textContent = s.name;
+  const ticker = document.createElement('span');
+  ticker.className = 'ticker';
+  ticker.textContent = s.ticker;
+  card.append(name, ticker);
+  card.addEventListener('click', () => startGame(s.ticker));
+  return card;
+}
+
+function makeSection(title, list) {
+  const sec = document.createElement('div');
+  sec.className = 'stock-section';
+  const h = document.createElement('h3');
+  h.className = 'section-title';
+  h.textContent = title;
+  const grid = document.createElement('div');
+  grid.className = 'stock-grid';
+  for (const s of list) grid.appendChild(makeStockCard(s));
+  sec.append(h, grid);
+  return sec;
+}
+
 async function initMenu() {
   const stocks = await provider.list();
   const cards = el('stockCards');
   cards.replaceChildren();
-  for (const s of stocks) {
-    const card = document.createElement('button');
-    card.className = 'stock-card';
-    const name = document.createElement('span');
-    name.className = 'name';
-    name.textContent = s.name;
-    const ticker = document.createElement('span');
-    ticker.className = 'ticker';
-    ticker.textContent = s.ticker;
-    card.append(name, ticker);
-    card.addEventListener('click', () => startGame(s.ticker));
-    cards.appendChild(card);
-  }
+  const hot = stocks.filter((s) => s.hot);
+  const rest = stocks.filter((s) => !s.hot);
+  if (hot.length) cards.appendChild(makeSection('🔥 熱門股', hot));
+  if (rest.length) cards.appendChild(makeSection('全部上市股', rest));
 }
 
 async function startGame(ticker) {

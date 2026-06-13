@@ -13,6 +13,7 @@ const leaderboard = new SupabaseLeaderboard();
 
 const el = (id) => document.getElementById(id);
 let currentStock = null;
+let allStocks = [];
 let rafId = null;
 let lastT = 0;
 
@@ -48,6 +49,7 @@ const PINNED = ['TWII', '0050', '2330'];
 
 async function initMenu() {
   const stocks = await provider.list();
+  allStocks = stocks;
   const cards = el('stockCards');
   cards.replaceChildren();
   const hot = stocks
@@ -59,6 +61,24 @@ async function initMenu() {
   const rest = stocks.filter((s) => !s.hot);
   if (hot.length) cards.appendChild(makeSection('🔥 熱門股', hot));
   if (rest.length) cards.appendChild(makeSection('全部上市股', rest));
+}
+
+function searchStock() {
+  const q = el('searchInput').value.trim();
+  const err = el('searchError');
+  if (!q) return;
+  const lower = q.toLowerCase();
+  const match =
+    allStocks.find((s) => s.ticker.toLowerCase() === lower) ||      // 股號完全相符
+    allStocks.find((s) => s.name === q) ||                          // 名稱完全相符
+    allStocks.find((s) => s.ticker.toLowerCase().includes(lower) || s.name.includes(q)); // 部分相符
+  if (!match) {
+    err.textContent = `找不到「${q}」，請確認股號或名稱`;
+    err.classList.remove('hidden');
+    return;
+  }
+  err.classList.add('hidden');
+  startGame(match.ticker);
 }
 
 async function startGame(ticker) {
@@ -170,6 +190,11 @@ async function refreshLeaderboard() {
     list.appendChild(li);
   }
 }
+
+el('searchBtn').addEventListener('click', searchStock);
+el('searchInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); searchStock(); }
+});
 
 el('retryBtn').addEventListener('click', () => startGame(currentStock.ticker));
 el('menuBtn').addEventListener('click', quitToMenu);

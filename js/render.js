@@ -1,6 +1,22 @@
 // js/render.js — Canvas 繪製（深色 + 真實 K 線蠟燭 + 發光賽道線 + 向量越野車 + 迷你地圖）
 import { COLORS, TERRAIN } from './config.js';
 
+// 依價格範圍產生圓整的價格刻度（對數刻度用 1-2-5；窄幅（<1 個數量級）改用 1~9 較密）
+function nicePriceLevels(min, max) {
+  if (!(max > min) || min <= 0) return [];
+  const span = Math.log10(max / min);
+  const mant = span > 0.8 ? [1, 2, 5] : [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const out = [];
+  for (let e = Math.floor(Math.log10(min)); e <= Math.ceil(Math.log10(max)); e++) {
+    const dec = Math.pow(10, e);
+    for (const m of mant) {
+      const v = m * dec;
+      if (v >= min && v <= max) out.push(v);
+    }
+  }
+  return out;
+}
+
 export class Renderer {
   constructor(canvas) {
     this.canvas = canvas;
@@ -33,6 +49,7 @@ export class Renderer {
     ctx.save();
     ctx.translate(-camX, -camY);
 
+    this.drawPriceGrid(ctx, game.terrain, camX, camY, W, H);
     this.drawGround(ctx, game.terrain, camY, H, game.platformLeftX);
     this.drawCandles(ctx, game.terrain, camX, W);
     this.drawTrackLine(ctx, game.terrain, game.platformLeftX);
@@ -73,6 +90,30 @@ export class Renderer {
       ctx.fillStyle = color;
       ctx.fillRect(c.x - bodyW / 2, topY, bodyW, Math.max(1, botY - topY));
     }
+  }
+
+  // 背景價格級距：在「整股價」的圓整刻度畫水平虛線 + 標價（沿對數刻度，與賽道同一映射）
+  drawPriceGrid(ctx, terrain, camX, camY, W, H) {
+    const priceToY = terrain.priceToY;
+    if (!priceToY) return;
+    const levels = nicePriceLevels(terrain.minPrice, terrain.maxPrice);
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.font = '12px -apple-system, "PingFang TC", sans-serif';
+    ctx.textBaseline = 'bottom';
+    for (const p of levels) {
+      const y = -priceToY(p);             // translate 前的 y（螢幕 y = -worldY）
+      const screenY = y - camY;
+      if (screenY < 0 || screenY > H) continue; // 只畫可見範圍
+      ctx.strokeStyle = 'rgba(230,237,243,0.07)';
+      ctx.beginPath();
+      ctx.moveTo(camX, y);
+      ctx.lineTo(camX + W, y);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(230,237,243,0.32)';
+      ctx.fillText(p.toLocaleString('en-US'), camX + 8, y - 3);
+    }
+    ctx.restore();
   }
 
   // 賽道下方填色（深色塊，營造地面；畫在蠟燭之下）

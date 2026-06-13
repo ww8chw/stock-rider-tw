@@ -110,6 +110,7 @@ export function buildTerrain(input, opts) {
     points, segments, coins,
     totalWidth: points[points.length - 1].x,
     candles, dayToX, xToDay, priceAt,
+    priceToY, minPrice: min, maxPrice: max, // 供背景價格級距橫線使用
     dates: data.dates || [],
   };
 }

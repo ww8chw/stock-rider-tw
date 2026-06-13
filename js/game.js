@@ -56,6 +56,11 @@ export class Game {
       const seg = Bodies.rectangle(cx, -cy + 12, len, 24, { isStatic: true, friction: 1, angle: -angle, label: 'ground' });
       ground.push(seg);
     }
+    // 起跑平台：在賽道最左端左側補一段平地，讓兩輪先落在平面上、有助跑空間，避免後輪卡在邊緣/首根陡蠟燭
+    const PLATFORM_W = 240;
+    const platform = Bodies.rectangle(pts[0].x - PLATFORM_W / 2, -pts[0].y + 12, PLATFORM_W, 24, { isStatic: true, friction: 1, label: 'ground' });
+    ground.push(platform);
+    this.platformLeftX = pts[0].x - PLATFORM_W; // 供渲染畫出起跑平台
     Composite.add(this.engine.world, ground);
 
     // 金幣（感測器）
@@ -66,9 +71,9 @@ export class Game {
     });
     Composite.add(this.engine.world, this.coinBodies);
 
-    // 摩托車
+    // 摩托車：生在起跑平台上（賽道起點左側），保留一段助跑距離
     const first = pts[0];
-    this.bike = createBike(this.engine.world, first.x + 20, -first.y - 60);
+    this.bike = createBike(this.engine.world, first.x - 80, -first.y - 60);
 
     // 碰撞：吃金幣 + 追蹤輪胎接地數（判斷空中）
     Events.on(this.engine, 'collisionStart', (ev) => {

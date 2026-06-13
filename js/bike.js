@@ -3,7 +3,7 @@ const { Bodies, Body, Composite, Constraint } = Matter;
 
 export function createBike(world, x, y) {
   const group = Body.nextGroup(true); // 同車零件不互相碰撞
-  const wheelOpts = { friction: 0.9, frictionStatic: 2, density: 0.02, collisionFilter: { group } };
+  const wheelOpts = { friction: 1, frictionStatic: 2, density: 0.03, collisionFilter: { group } };
 
   const rearWheel = Bodies.circle(x - 22, y, 16, { ...wheelOpts, label: 'wheel' });
   const frontWheel = Bodies.circle(x + 22, y, 16, { ...wheelOpts, label: 'wheel' });
@@ -24,19 +24,22 @@ export function createBike(world, x, y) {
 
   Composite.add(world, [rearWheel, frontWheel, body, c1, c2, c3, c4]);
 
-  const MAX_SPEED = 1.9;    // 後輪角速度上限（馬力加倍：陡坡更有勁、騎起來更順）
-  const NITRO_MAX_SPEED = 2.6; // 氮氣時放寬上限
+  const MAX_SPEED = 3.6;    // 後輪角速度上限（馬力再 ×3：陡坡更有勁、爬升更快）
+  const NITRO_MAX_SPEED = 4.8; // 氮氣時放寬上限
   const LEAN = 0.06;
 
   return {
     body, rearWheel, frontWheel,
     applyInput(s) {
       const topSpeed = s.nitro ? NITRO_MAX_SPEED : MAX_SPEED;
-      if (s.throttle && rearWheel.angularVelocity < topSpeed) {
-        Body.setAngularVelocity(rearWheel, rearWheel.angularVelocity + 0.24);
+      if (s.throttle) {
+        // 兩輪驅動：前後輪同時加速，牽引力分散貼地，不會只靠後輪扭力把車頭掀飛
+        if (rearWheel.angularVelocity < topSpeed) Body.setAngularVelocity(rearWheel, rearWheel.angularVelocity + 0.5);
+        if (frontWheel.angularVelocity < topSpeed) Body.setAngularVelocity(frontWheel, frontWheel.angularVelocity + 0.5);
       }
       if (s.brake) {
         Body.setAngularVelocity(rearWheel, rearWheel.angularVelocity * 0.85);
+        Body.setAngularVelocity(frontWheel, frontWheel.angularVelocity * 0.85);
       }
       // 氮氣：沿車身朝前施加額外推力（油量由 game 控管，耗盡時 game 會把 s.nitro 設為 false）
       if (s.nitro) {

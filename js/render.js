@@ -33,9 +33,9 @@ export class Renderer {
     ctx.save();
     ctx.translate(-camX, -camY);
 
-    this.drawGround(ctx, game.terrain, camY, H);
+    this.drawGround(ctx, game.terrain, camY, H, game.platformLeftX);
     this.drawCandles(ctx, game.terrain, camX, W);
-    this.drawTrackLine(ctx, game.terrain);
+    this.drawTrackLine(ctx, game.terrain, game.platformLeftX);
     this.drawCoins(ctx, game.coinBodies);
     this.drawEvents(ctx, game, camX, W, camY);
     this.drawBike(ctx, game.bike, game.nitroActive);
@@ -76,23 +76,25 @@ export class Renderer {
   }
 
   // 賽道下方填色（深色塊，營造地面；畫在蠟燭之下）
-  drawGround(ctx, terrain, camY, H) {
+  drawGround(ctx, terrain, camY, H, leadX) {
     const pts = terrain.points;
     if (!pts || !pts.length) return;
+    const x0 = leadX != null ? leadX : pts[0].x; // 起跑平台：往左延伸一段平地
     ctx.fillStyle = COLORS.ground;
     ctx.beginPath();
-    ctx.moveTo(pts[0].x, -pts[0].y);
+    ctx.moveTo(x0, -pts[0].y);
     for (const p of pts) ctx.lineTo(p.x, -p.y);
     ctx.lineTo(pts[pts.length - 1].x, camY + H);
-    ctx.lineTo(pts[0].x, camY + H);
+    ctx.lineTo(x0, camY + H);
     ctx.closePath();
     ctx.fill();
   }
 
   // 發光賽道線（騎乘表面；畫在蠟燭之上）
-  drawTrackLine(ctx, terrain) {
+  drawTrackLine(ctx, terrain, leadX) {
     const pts = terrain.points;
     if (!pts || !pts.length) return;
+    const x0 = leadX != null ? leadX : pts[0].x; // 起跑平台：往左延伸一段平地
     ctx.save();
     ctx.shadowColor = COLORS.track;
     ctx.shadowBlur = 8;
@@ -100,7 +102,7 @@ export class Renderer {
     ctx.lineWidth = 3;
     ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(pts[0].x, -pts[0].y);
+    ctx.moveTo(x0, -pts[0].y);
     for (const p of pts) ctx.lineTo(p.x, -p.y);
     ctx.stroke();
     ctx.restore();

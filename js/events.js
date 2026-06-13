@@ -28,6 +28,7 @@ export const MARKET_EVENTS = [
   { date: '2023-07-26', emoji: '🏔️', label: '聯準會升息至 22 年高點' },
   { date: '2023-10-07', emoji: '⚔️', label: '以巴衝突爆發' },
   { date: '2024-01-13', emoji: '🗳️', label: '台灣總統大選' },
+  { date: '2024-03-21', emoji: '🎉', label: '台股首破 2 萬點' },
   { date: '2024-04-14', emoji: '🚀', label: '伊朗首次空襲以色列' },
   { date: '2024-06-18', emoji: '👑', label: '輝達市值登全球第一' },
   { date: '2024-08-05', emoji: '📉', label: '日圓套利平倉・全球股災' },
@@ -40,6 +41,8 @@ export const MARKET_EVENTS = [
   { date: '2025-04-07', emoji: '⚡', label: '對等關稅股災・台股重挫' },
   { date: '2025-04-09', emoji: '⏸️', label: '關稅暫緩 90 天・股市反彈' },
   { date: '2025-06-22', emoji: '🪖', label: '川普下令空襲伊朗核設施' },
+  { date: '2026-01-05', emoji: '🎊', label: '台股首破 3 萬點' },
+  { date: '2026-05-04', emoji: '🏆', label: '台股首破 4 萬點' },
 ];
 
 // dates：升序 'YYYY-MM-DD' 交易日陣列。

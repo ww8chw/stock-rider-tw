@@ -63,6 +63,59 @@ async function initMenu() {
   if (rest.length) cards.appendChild(makeSection('全部上市股', rest));
 }
 
+let suggestItems = [];
+let suggestIdx = -1;
+
+// 依輸入即時篩出有資料的股票（股號或名稱包含關鍵字），最多 8 筆。
+function matchStocks(q) {
+  const lower = q.toLowerCase();
+  return allStocks.filter(
+    (s) => s.ticker.toLowerCase().includes(lower) || s.name.includes(q),
+  );
+}
+
+function renderSuggest() {
+  const q = el('searchInput').value.trim();
+  const box = el('searchSuggest');
+  suggestIdx = -1;
+  if (!q) { hideSuggest(); return; }
+  suggestItems = matchStocks(q).slice(0, 8);
+  if (!suggestItems.length) { hideSuggest(); return; }
+  box.replaceChildren();
+  suggestItems.forEach((s) => {
+    const li = document.createElement('li');
+    const name = document.createElement('span');
+    name.className = 's-name';
+    name.textContent = s.name;
+    const tk = document.createElement('span');
+    tk.className = 's-ticker';
+    tk.textContent = s.ticker;
+    if (s.hot) li.classList.add('hot');
+    li.append(name, tk);
+    // 用 mousedown 搶在 input blur 之前觸發，避免下拉先被收起
+    li.addEventListener('mousedown', (e) => { e.preventDefault(); pickSuggest(s); });
+    box.appendChild(li);
+  });
+  box.classList.remove('hidden');
+}
+
+function highlightSuggest() {
+  [...el('searchSuggest').children].forEach((li, i) =>
+    li.classList.toggle('active', i === suggestIdx));
+}
+
+function hideSuggest() {
+  el('searchSuggest').classList.add('hidden');
+  suggestItems = [];
+  suggestIdx = -1;
+}
+
+function pickSuggest(s) {
+  el('searchError').classList.add('hidden');
+  hideSuggest();
+  startGame(s.ticker);
+}
+
 function searchStock() {
   const q = el('searchInput').value.trim();
   const err = el('searchError');
@@ -71,13 +124,14 @@ function searchStock() {
   const match =
     allStocks.find((s) => s.ticker.toLowerCase() === lower) ||      // 股號完全相符
     allStocks.find((s) => s.name === q) ||                          // 名稱完全相符
-    allStocks.find((s) => s.ticker.toLowerCase().includes(lower) || s.name.includes(q)); // 部分相符
+    matchStocks(q)[0];                                              // 部分相符取第一筆
   if (!match) {
     err.textContent = `找不到「${q}」，請確認股號或名稱`;
     err.classList.remove('hidden');
     return;
   }
   err.classList.add('hidden');
+  hideSuggest();
   startGame(match.ticker);
 }
 
@@ -192,8 +246,25 @@ async function refreshLeaderboard() {
 }
 
 el('searchBtn').addEventListener('click', searchStock);
+el('searchInput').addEventListener('input', renderSuggest);
+el('searchInput').addEventListener('blur', () => setTimeout(hideSuggest, 120));
+el('searchInput').addEventListener('focus', renderSuggest);
 el('searchInput').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') { e.preventDefault(); searchStock(); }
+  if (e.key === 'ArrowDown' && suggestItems.length) {
+    e.preventDefault();
+    suggestIdx = (suggestIdx + 1) % suggestItems.length;
+    highlightSuggest();
+  } else if (e.key === 'ArrowUp' && suggestItems.length) {
+    e.preventDefault();
+    suggestIdx = (suggestIdx - 1 + suggestItems.length) % suggestItems.length;
+    highlightSuggest();
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (suggestIdx >= 0) pickSuggest(suggestItems[suggestIdx]);
+    else searchStock();
+  } else if (e.key === 'Escape') {
+    hideSuggest();
+  }
 });
 
 el('retryBtn').addEventListener('click', () => startGame(currentStock.ticker));

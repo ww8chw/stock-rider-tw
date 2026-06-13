@@ -6,7 +6,7 @@ export const TERRAIN = {
   dxPerDay: 10,        // 每個交易日的水平像素：壓縮水平讓漲跌坡度更陡更明顯
   worldHeight: 4200,   // 價格正規化後的高度範圍（像素）：拉大讓斜率更接近真實 K 線
   baseY: 80,           // 地形底部留白
-  smoothWindow: 1,     // 1 = 不做移動平均，賽道完全貼合原始 K 線收盤
+  smoothWindow: 5,     // 5 日移動平均平滑賽道（K 線蠟燭仍用原始 OHLC，不受影響）
   subdivisions: 6,     // 相鄰兩日之間插值點數（越大越平滑）
   maxSlope: 100,       // 幾乎不限制斜率：保留原始 K 線陡峭坡度（不顧慮可否騎上）
   candleScale: 1.4,    // 蠟燭以收盤為錨點放大倍率（worldHeight 已變大，K 棒維持約 2 倍）

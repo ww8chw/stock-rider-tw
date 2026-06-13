@@ -46,7 +46,7 @@ export function createBike(world, x, y) {
       if (s.leanLeft) Body.setAngularVelocity(body, body.angularVelocity - LEAN);
       if (s.leanRight) Body.setAngularVelocity(body, body.angularVelocity + LEAN);
       if (s.jump && Math.abs(body.angularVelocity) < 0.2) {
-        Body.applyForce(body, body.position, { x: 0, y: -0.18 });
+        Body.applyForce(body, body.position, { x: 0, y: -0.09 });
       }
     },
     get position() { return body.position; },

@@ -7,8 +7,8 @@ export const TERRAIN = {
   worldHeight: 4200,   // 價格正規化後的高度範圍（像素）：拉大讓斜率更接近真實 K 線
   baseY: 80,           // 地形底部留白
   smoothWindow: 7,     // 7 日移動平均平滑賽道（K 線蠟燭仍用原始 OHLC，不受影響）
-  subdivisions: 6,     // 相鄰兩日之間插值點數（越大越平滑）
-  maxSlope: 0.32,      // 跑道最大斜率（≈18°）：再壓低讓爬坡更輕鬆、騰空更少；K 線蠟燭仍畫原始陡峭坡度
+  subdivisions: 12,    // 相鄰兩日之間插值點數（越大越平滑）：加大讓陡坡頂變圓滑，斜率拉陡後才不會一直彈飛
+  maxSlope: 0.48,      // 跑道最大斜率（≈26°）：拉陡 1.5 倍讓漲跌坡度感受更強；配合 subdivisions 圓化坡頂避免騰空過多
   candleScale: 1.4,    // 蠟燭以收盤為錨點放大倍率（worldHeight 已變大，K 棒維持約 2 倍）
 };
 

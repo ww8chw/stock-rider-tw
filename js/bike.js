@@ -61,8 +61,8 @@ export function createBike(world, x, y) {
         // 氮氣：水平往前猛衝（不只是提高極速）。施力在兩個輪子（貼地處），
         // 避免從車身上方施力把車頭/車尾掀起來。油量由 game 控管，耗盡時 game 會把 s.nitro 設為 false。
         if (s.nitro) {
-          Body.applyForce(rearWheel, rearWheel.position, { x: 0.05, y: 0 });
-          Body.applyForce(frontWheel, frontWheel.position, { x: 0.05, y: 0 });
+          Body.applyForce(rearWheel, rearWheel.position, { x: 0.10, y: 0 });
+          Body.applyForce(frontWheel, frontWheel.position, { x: 0.10, y: 0 });
         }
       }
       // 接地自動平衡：後輪驅動的扭矩會持續把車頭撬起 → 永遠單輪翹著（打滾／只剩一輪著地）。

@@ -1,18 +1,28 @@
 // js/render.js — Canvas 繪製（深色 + 真實 K 線蠟燭 + 發光賽道線 + 向量越野車 + 迷你地圖）
 import { COLORS, TERRAIN } from './config.js';
 
-// 依價格範圍產生圓整的價格刻度（對數刻度用 1-2-5；窄幅（<1 個數量級）改用 1~9 較密）
+// 依價格範圍產生圓整的價格刻度。
+// 寬幅（跨 >1.2 個數量級，如信驊 800→19000）用對數 1-2-5；
+// 窄幅（如 00878 約 13→25）用線性 nice-step（目標約 6 條），才不會只剩一條線。
 function nicePriceLevels(min, max) {
   if (!(max > min) || min <= 0) return [];
-  const span = Math.log10(max / min);
-  const mant = span > 0.8 ? [1, 2, 5] : [1, 2, 3, 4, 5, 6, 7, 8, 9];
   const out = [];
-  for (let e = Math.floor(Math.log10(min)); e <= Math.ceil(Math.log10(max)); e++) {
-    const dec = Math.pow(10, e);
-    for (const m of mant) {
-      const v = m * dec;
-      if (v >= min && v <= max) out.push(v);
+  if (Math.log10(max / min) > 1.2) {
+    for (let e = Math.floor(Math.log10(min)); e <= Math.ceil(Math.log10(max)); e++) {
+      const dec = Math.pow(10, e);
+      for (const m of [1, 2, 5]) {
+        const v = m * dec;
+        if (v >= min && v <= max) out.push(v);
+      }
     }
+    return out;
+  }
+  const raw = (max - min) / 6;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const norm = raw / mag;
+  const step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;
+  for (let v = Math.ceil(min / step) * step; v <= max; v += step) {
+    out.push(Math.round(v * 100) / 100);
   }
   return out;
 }
@@ -105,12 +115,12 @@ export class Renderer {
       const y = -priceToY(p);             // translate 前的 y（螢幕 y = -worldY）
       const screenY = y - camY;
       if (screenY < 0 || screenY > H) continue; // 只畫可見範圍
-      ctx.strokeStyle = 'rgba(230,237,243,0.07)';
+      ctx.strokeStyle = 'rgba(230,237,243,0.12)';
       ctx.beginPath();
       ctx.moveTo(camX, y);
       ctx.lineTo(camX + W, y);
       ctx.stroke();
-      ctx.fillStyle = 'rgba(230,237,243,0.32)';
+      ctx.fillStyle = 'rgba(230,237,243,0.5)';
       ctx.fillText(p.toLocaleString('en-US'), camX + 8, y - 3);
     }
     ctx.restore();

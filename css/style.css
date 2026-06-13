@@ -76,9 +76,6 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #0d1117;
 #touch button { width: 64px; height: 64px; border-radius: 50%; border: none;
   font-size: 22px; background: rgba(226,59,59,0.85); color: #fff; user-select: none; }
 
-#leaderboardList { text-align: left; max-width: 320px; }
-#leaderboardList li { padding: 4px 0; display: flex; justify-content: space-between; }
-
 @media (min-width: 900px) { #touch { display: none !important; } }
 
 /* 按鍵說明面板（桌機左下角） */

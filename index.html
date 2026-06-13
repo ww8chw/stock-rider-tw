@@ -6,7 +6,6 @@
   <title>股票飆仔 Stock Rider TW</title>
   <link rel="stylesheet" href="css/style.css" />
   <script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -86,14 +85,6 @@
   <div id="result" class="overlay hidden">
     <h2 id="resultTitle"></h2>
     <p id="resultScore"></p>
-    <div id="nicknameBox" class="hidden">
-      <p>恭喜進入前三名！輸入暱稱：</p>
-      <input id="nicknameInput" maxlength="12" placeholder="暱稱" />
-      <p id="nicknameError" class="error hidden"></p>
-      <button id="submitScoreBtn">送出</button>
-    </div>
-    <h3>排行榜</h3>
-    <ol id="leaderboardList"></ol>
     <button id="retryBtn">再來一次</button>
     <button id="menuBtn">換股票</button>
   </div>

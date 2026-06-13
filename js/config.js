@@ -1,7 +1,4 @@
 // js/config.js
-export const SUPABASE_URL = ''; // Task 12 填入
-export const SUPABASE_ANON_KEY = ''; // Task 12 填入
-
 export const TERRAIN = {
   dxPerDay: 10,        // 每個交易日的水平像素：壓縮水平讓漲跌坡度更陡更明顯
   worldHeight: 4200,   // 價格正規化後的高度範圍（像素）：拉大讓斜率更接近真實 K 線

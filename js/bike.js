@@ -3,7 +3,7 @@ const { Bodies, Body, Composite, Constraint } = Matter;
 
 export function createBike(world, x, y) {
   const group = Body.nextGroup(true); // 同車零件不互相碰撞
-  const wheelOpts = { friction: 1, frictionStatic: 2, density: 0.03, collisionFilter: { group } };
+  const wheelOpts = { friction: 1.3, frictionStatic: 2.5, density: 0.03, collisionFilter: { group } };
 
   const WHEEL_R = 16;
   const rearWheel = Bodies.circle(x - 22, y, WHEEL_R, { ...wheelOpts, label: 'wheel' });
@@ -27,8 +27,8 @@ export function createBike(world, x, y) {
 
   const MAX_SPEED = 4.2;    // 輪子角速度硬上限（保險用）
   const NITRO_MAX_SPEED = 5.4; // 氮氣時放寬上限
-  const SLIP = 0.58;       // 後輪打滑量：目標轉速 = 純滾動(v/r) + SLIP；越大加速越猛、爬坡越有力但越容易彈飛
-  const FRONT_SLIP = 0.42; // 前輪打滑量（略小於後輪）：維持兩輪抓地與速度，後輪仍稍微主導
+  const SLIP = 0.65;       // 後輪打滑量：目標轉速 = 純滾動(v/r) + SLIP；越大加速越猛、爬坡越有力但越容易彈飛
+  const FRONT_SLIP = 0.5;  // 前輪打滑量（略小於後輪）：維持兩輪抓地與速度，後輪仍稍微主導
   const TARGET_PITCH = -0.28; // 接地自動平衡的目標傾角（負=車頭上揚/後輪著地）；由平衡力主導姿態，與驅動力解耦
   const JUMP_V = 8.5;      // 跳躍瞬間上拋速度
   const LEAN = 0.06;
@@ -49,8 +49,8 @@ export function createBike(world, x, y) {
           const roll = body.velocity.x / WHEEL_R;
           const rearTarget = Math.min(topSpeed, roll + SLIP);
           const frontTarget = Math.min(topSpeed, roll + FRONT_SLIP);
-          if (rearWheel.angularVelocity < rearTarget) Body.setAngularVelocity(rearWheel, Math.min(rearTarget, rearWheel.angularVelocity + 0.5));
-          if (frontWheel.angularVelocity < frontTarget) Body.setAngularVelocity(frontWheel, Math.min(frontTarget, frontWheel.angularVelocity + 0.5));
+          if (rearWheel.angularVelocity < rearTarget) Body.setAngularVelocity(rearWheel, Math.min(rearTarget, rearWheel.angularVelocity + 0.6));
+          if (frontWheel.angularVelocity < frontTarget) Body.setAngularVelocity(frontWheel, Math.min(frontTarget, frontWheel.angularVelocity + 0.6));
         }
         if (s.brake) {
           Body.setAngularVelocity(rearWheel, rearWheel.angularVelocity * 0.85);

@@ -225,7 +225,8 @@
   {
     "ticker": "6669",
     "name": "緯穎",
-    "file": "6669.json"
+    "file": "6669.json",
+    "hot": true
   },
   {
     "ticker": "2356",
@@ -236,5 +237,286 @@
     "ticker": "2353",
     "name": "宏碁",
     "file": "2353.json"
+  },
+  {
+    "ticker": "2345",
+    "name": "智邦",
+    "file": "2345.json"
+  },
+  {
+    "ticker": "3017",
+    "name": "奇鋐",
+    "file": "3017.json"
+  },
+  {
+    "ticker": "2383",
+    "name": "台光電",
+    "file": "2383.json"
+  },
+  {
+    "ticker": "3661",
+    "name": "世芯-KY",
+    "file": "3661.json"
+  },
+  {
+    "ticker": "3443",
+    "name": "創意",
+    "file": "3443.json"
+  },
+  {
+    "ticker": "2049",
+    "name": "上銀",
+    "file": "2049.json"
+  },
+  {
+    "ticker": "1590",
+    "name": "亞德客-KY",
+    "file": "1590.json"
+  },
+  {
+    "ticker": "2474",
+    "name": "可成",
+    "file": "2474.json"
+  },
+  {
+    "ticker": "2301",
+    "name": "光寶科",
+    "file": "2301.json"
+  },
+  {
+    "ticker": "2324",
+    "name": "仁寶",
+    "file": "2324.json"
+  },
+  {
+    "ticker": "2347",
+    "name": "聯強",
+    "file": "2347.json"
+  },
+  {
+    "ticker": "2377",
+    "name": "微星",
+    "file": "2377.json"
+  },
+  {
+    "ticker": "2395",
+    "name": "研華",
+    "file": "2395.json"
+  },
+  {
+    "ticker": "6505",
+    "name": "台塑化",
+    "file": "6505.json"
+  },
+  {
+    "ticker": "1101",
+    "name": "台泥",
+    "file": "1101.json"
+  },
+  {
+    "ticker": "1102",
+    "name": "亞泥",
+    "file": "1102.json"
+  },
+  {
+    "ticker": "1402",
+    "name": "遠東新",
+    "file": "1402.json"
+  },
+  {
+    "ticker": "2105",
+    "name": "正新",
+    "file": "2105.json"
+  },
+  {
+    "ticker": "2201",
+    "name": "裕隆",
+    "file": "2201.json"
+  },
+  {
+    "ticker": "9904",
+    "name": "寶成",
+    "file": "9904.json"
+  },
+  {
+    "ticker": "9910",
+    "name": "豐泰",
+    "file": "9910.json"
+  },
+  {
+    "ticker": "2542",
+    "name": "興富發",
+    "file": "2542.json"
+  },
+  {
+    "ticker": "5880",
+    "name": "合庫金",
+    "file": "5880.json"
+  },
+  {
+    "ticker": "2887",
+    "name": "台新金",
+    "file": "2887.json"
+  },
+  {
+    "ticker": "2890",
+    "name": "永豐金",
+    "file": "2890.json"
+  },
+  {
+    "ticker": "2883",
+    "name": "開發金",
+    "file": "2883.json"
+  },
+  {
+    "ticker": "2801",
+    "name": "彰銀",
+    "file": "2801.json"
+  },
+  {
+    "ticker": "5876",
+    "name": "上海商銀",
+    "file": "5876.json"
+  },
+  {
+    "ticker": "2618",
+    "name": "長榮航",
+    "file": "2618.json"
+  },
+  {
+    "ticker": "2610",
+    "name": "華航",
+    "file": "2610.json"
+  },
+  {
+    "ticker": "1605",
+    "name": "華新",
+    "file": "1605.json"
+  },
+  {
+    "ticker": "2027",
+    "name": "大成鋼",
+    "file": "2027.json"
+  },
+  {
+    "ticker": "1722",
+    "name": "台肥",
+    "file": "1722.json"
+  },
+  {
+    "ticker": "6415",
+    "name": "矽力-KY",
+    "file": "6415.json"
+  },
+  {
+    "ticker": "8046",
+    "name": "南電",
+    "file": "8046.json"
+  },
+  {
+    "ticker": "4938",
+    "name": "和碩",
+    "file": "4938.json"
+  },
+  {
+    "ticker": "3023",
+    "name": "信邦",
+    "file": "3023.json"
+  },
+  {
+    "ticker": "3035",
+    "name": "智原",
+    "file": "3035.json"
+  },
+  {
+    "ticker": "6239",
+    "name": "力成",
+    "file": "6239.json"
+  },
+  {
+    "ticker": "2344",
+    "name": "華邦電",
+    "file": "2344.json"
+  },
+  {
+    "ticker": "2408",
+    "name": "南亞科",
+    "file": "2408.json"
+  },
+  {
+    "ticker": "5269",
+    "name": "祥碩",
+    "file": "5269.json"
+  },
+  {
+    "ticker": "8454",
+    "name": "富邦媒",
+    "file": "8454.json"
+  },
+  {
+    "ticker": "9921",
+    "name": "巨大",
+    "file": "9921.json"
+  },
+  {
+    "ticker": "9914",
+    "name": "美利達",
+    "file": "9914.json"
+  },
+  {
+    "ticker": "1476",
+    "name": "儒鴻",
+    "file": "1476.json"
+  },
+  {
+    "ticker": "1707",
+    "name": "葡萄王",
+    "file": "1707.json"
+  },
+  {
+    "ticker": "2727",
+    "name": "王品",
+    "file": "2727.json"
+  },
+  {
+    "ticker": "9941",
+    "name": "裕融",
+    "file": "9941.json"
+  },
+  {
+    "ticker": "2731",
+    "name": "雄獅",
+    "file": "2731.json"
+  },
+  {
+    "ticker": "6770",
+    "name": "力積電",
+    "file": "6770.json"
+  },
+  {
+    "ticker": "4919",
+    "name": "新唐",
+    "file": "4919.json"
+  },
+  {
+    "ticker": "2368",
+    "name": "金像電",
+    "file": "2368.json"
+  },
+  {
+    "ticker": "1519",
+    "name": "華城",
+    "file": "1519.json"
+  },
+  {
+    "ticker": "1513",
+    "name": "中興電",
+    "file": "1513.json"
+  },
+  {
+    "ticker": "5274",
+    "name": "信驊",
+    "file": "5274.json",
+    "hot": true
   }
 ]

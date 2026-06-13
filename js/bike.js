@@ -27,7 +27,10 @@ export function createBike(world, x, y) {
 
   const MAX_SPEED = 3.6;    // 輪子角速度硬上限（保險用）
   const NITRO_MAX_SPEED = 4.8; // 氮氣時放寬上限
-  const SLIP = 0.45;       // 允許的打滑量：目標轉速 = 純滾動(v/r) + SLIP；越大加速越猛但越容易彈飛
+  const SLIP = 0.45;       // 後輪打滑量：目標轉速 = 純滾動(v/r) + SLIP；越大加速越猛但越容易彈飛
+  const FRONT_SLIP = 0.35; // 前輪打滑量（略小於後輪）：維持兩輪抓地與速度，後輪仍稍微主導
+  const TARGET_PITCH = -0.28; // 接地自動平衡的目標傾角（負=車頭上揚/後輪著地）；由平衡力主導姿態，與驅動力解耦
+  const JUMP_V = 8.5;      // 跳躍瞬間上拋速度
   const LEAN = 0.06;
 
   return {
@@ -42,12 +45,12 @@ export function createBike(world, x, y) {
         Body.setAngularVelocity(frontWheel, rollOmega);
       } else {
         if (s.throttle) {
-          // 兩輪驅動：兩個輪子都出力，避免車身被壓平後後輪載重不足、抓不到地。
-          // 翻圈問題改由下方「接地自動平衡」處理，不再靠犧牲前輪驅動來防翻。
-          const target = Math.min(topSpeed, body.velocity.x / WHEEL_R + SLIP);
-          for (const w of [rearWheel, frontWheel]) {
-            if (w.angularVelocity < target) Body.setAngularVelocity(w, Math.min(target, w.angularVelocity + 0.5));
-          }
+          // 兩輪驅動但後輪主導：兩輪都出力保留抓地，後輪打滑量較大 → 推力偏後 → 車頭微揚、後輪著地。
+          const roll = body.velocity.x / WHEEL_R;
+          const rearTarget = Math.min(topSpeed, roll + SLIP);
+          const frontTarget = Math.min(topSpeed, roll + FRONT_SLIP);
+          if (rearWheel.angularVelocity < rearTarget) Body.setAngularVelocity(rearWheel, Math.min(rearTarget, rearWheel.angularVelocity + 0.5));
+          if (frontWheel.angularVelocity < frontTarget) Body.setAngularVelocity(frontWheel, Math.min(frontTarget, frontWheel.angularVelocity + 0.5));
         }
         if (s.brake) {
           Body.setAngularVelocity(rearWheel, rearWheel.angularVelocity * 0.85);
@@ -66,13 +69,17 @@ export function createBike(world, x, y) {
       if (!s.airborne) {
         let an = ((body.angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
         if (an > Math.PI) an -= Math.PI * 2; // 正規化到 [-π, π]
-        Body.setAngularVelocity(body, body.angularVelocity - an * 0.18);
+        Body.setAngularVelocity(body, body.angularVelocity - (an - TARGET_PITCH) * 0.22);
       }
       // 姿勢控制（空中也能調整以利平穩落地）
       if (s.leanLeft) Body.setAngularVelocity(body, body.angularVelocity - LEAN);
       if (s.leanRight) Body.setAngularVelocity(body, body.angularVelocity + LEAN);
-      if (s.jump && !s.airborne && Math.abs(body.angularVelocity) < 0.2) {
-        Body.applyForce(body, body.position, { x: 0, y: -0.09 });
+      // 跳躍：整台車（車身＋兩輪）瞬間給一個上拋速度，明顯彈起。只在接地時生效，
+      // 一旦離地 s.airborne 變 true 就停止，避免空中連續觸發。
+      if (s.jump && !s.airborne) {
+        for (const b of [body, rearWheel, frontWheel]) {
+          Body.setVelocity(b, { x: b.velocity.x, y: -JUMP_V });
+        }
       }
     },
     get position() { return body.position; },

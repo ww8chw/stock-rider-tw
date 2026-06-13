@@ -46,6 +46,7 @@ async function startGame(ticker) {
   el('dateLabel').classList.remove('hidden');
   el('eventBanner').classList.add('hidden');
   if (window.innerWidth < 900) el('touch').classList.remove('hidden');
+  else el('keyLegend').classList.remove('hidden'); // 桌機顯示按鍵說明；手機用觸控鈕
   el('hudStock').textContent = `${currentStock.ticker} ${currentStock.name}`;
   lastT = performance.now();
   cancelAnimationFrame(rafId);
@@ -96,6 +97,7 @@ async function onFinish(result) {
 function hideGameUI() {
   el('hud').classList.add('hidden');
   el('touch').classList.add('hidden');
+  el('keyLegend').classList.add('hidden');
   el('gameControls').classList.add('hidden');
   el('dateLabel').classList.add('hidden');
   el('eventBanner').classList.add('hidden');

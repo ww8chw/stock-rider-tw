@@ -32,7 +32,7 @@ export function createBike(world, x, y) {
   const REAR_ACCEL = 1.2;  // 後輪每步轉速增量＝引擎扭矩/加速度（兩倍馬力）；偏後輪 → 推力偏後、不會把車頭壓下往前倒
   const FRONT_ACCEL = 0.6; // 前輪加速增量刻意維持低：前輪驅動會把車頭往下挖 → 高速往前倒，故不隨後輪加倍
   const TARGET_PITCH = -0.30; // 接地自動平衡的目標傾角（負=車頭上揚/後輪著地）；由平衡力主導姿態，與驅動力解耦
-  const JUMP_V = 8.5;      // 跳躍瞬間上拋速度
+  const JUMP_V = 17;       // 跳躍瞬間上拋速度（兩倍）
   const LEAN = 0.06;
 
   return {

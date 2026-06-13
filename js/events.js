@@ -39,6 +39,7 @@ export const MARKET_EVENTS = [
   { date: '2025-04-02', emoji: '📜', label: '川普宣布對等關稅' },
   { date: '2025-04-07', emoji: '⚡', label: '對等關稅股災・台股重挫' },
   { date: '2025-04-09', emoji: '⏸️', label: '關稅暫緩 90 天・股市反彈' },
+  { date: '2025-06-22', emoji: '🪖', label: '川普下令空襲伊朗核設施' },
 ];
 
 // dates：升序 'YYYY-MM-DD' 交易日陣列。

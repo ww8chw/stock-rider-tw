@@ -25,10 +25,10 @@ export function createBike(world, x, y) {
 
   Composite.add(world, [rearWheel, frontWheel, body, c1, c2, c3, c4]);
 
-  const MAX_SPEED = 3.6;    // 輪子角速度硬上限（保險用）
-  const NITRO_MAX_SPEED = 4.8; // 氮氣時放寬上限
-  const SLIP = 0.45;       // 後輪打滑量：目標轉速 = 純滾動(v/r) + SLIP；越大加速越猛但越容易彈飛
-  const FRONT_SLIP = 0.35; // 前輪打滑量（略小於後輪）：維持兩輪抓地與速度，後輪仍稍微主導
+  const MAX_SPEED = 4.2;    // 輪子角速度硬上限（保險用）
+  const NITRO_MAX_SPEED = 5.4; // 氮氣時放寬上限
+  const SLIP = 0.58;       // 後輪打滑量：目標轉速 = 純滾動(v/r) + SLIP；越大加速越猛、爬坡越有力但越容易彈飛
+  const FRONT_SLIP = 0.42; // 前輪打滑量（略小於後輪）：維持兩輪抓地與速度，後輪仍稍微主導
   const TARGET_PITCH = -0.28; // 接地自動平衡的目標傾角（負=車頭上揚/後輪著地）；由平衡力主導姿態，與驅動力解耦
   const JUMP_V = 8.5;      // 跳躍瞬間上拋速度
   const LEAN = 0.06;

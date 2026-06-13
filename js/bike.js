@@ -28,7 +28,6 @@ export function createBike(world, x, y) {
   const MAX_SPEED = 3.6;    // 輪子角速度硬上限（保險用）
   const NITRO_MAX_SPEED = 4.8; // 氮氣時放寬上限
   const SLIP = 0.8;        // 後輪允許的打滑量：目標轉速 = 純滾動(v/r) + SLIP；越大加速越猛但越容易彈飛
-  const FRONT_SLIP = 0.15; // 前輪打滑量（遠小於後輪）：近乎自由滾動，避免前輪抓地把車頭撬起翻圈
   const LEAN = 0.06;
 
   return {
@@ -43,14 +42,10 @@ export function createBike(world, x, y) {
         Body.setAngularVelocity(frontWheel, rollOmega);
       } else {
         if (s.throttle) {
-          // 後輪為主驅動、前輪近乎自由滾動：目標轉速貼著「純滾動速度 v/r」再加打滑量。
-          // 前輪若也強力驅動，胎面在斜坡上抓地會把車頭往上撬 → 後仰翻圈（打滾）。
-          // 故前輪只給極小打滑（FRONT_SLIP），保留抓地與起步輔助但不產生掀車的推進扭矩。
-          const rollOmega = body.velocity.x / WHEEL_R;
-          const rearTarget = Math.min(topSpeed, rollOmega + SLIP);
-          const frontTarget = Math.min(topSpeed, rollOmega + FRONT_SLIP);
+          // 純後輪驅動：只給後輪轉速，前輪完全自由滾動。
+          // 前輪不出力 → 不會在斜坡上抓地把車頭撬起後仰翻圈（打滾）。
+          const rearTarget = Math.min(topSpeed, body.velocity.x / WHEEL_R + SLIP);
           if (rearWheel.angularVelocity < rearTarget) Body.setAngularVelocity(rearWheel, Math.min(rearTarget, rearWheel.angularVelocity + 0.5));
-          if (frontWheel.angularVelocity < frontTarget) Body.setAngularVelocity(frontWheel, Math.min(frontTarget, frontWheel.angularVelocity + 0.5));
         }
         if (s.brake) {
           Body.setAngularVelocity(rearWheel, rearWheel.angularVelocity * 0.85);

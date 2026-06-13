@@ -41,6 +41,7 @@ export const MARKET_EVENTS = [
   { date: '2025-04-07', emoji: '⚡', label: '對等關稅股災・台股重挫' },
   { date: '2025-04-09', emoji: '⏸️', label: '關稅暫緩 90 天・股市反彈' },
   { date: '2025-06-22', emoji: '🪖', label: '川普下令空襲伊朗核設施' },
+  { date: '2025-06-23', emoji: '🛢️', label: '伊朗封鎖荷姆茲海峽' },
   { date: '2026-01-05', emoji: '🎊', label: '台股首破 3 萬點' },
   { date: '2026-05-04', emoji: '🏆', label: '台股首破 4 萬點' },
 ];

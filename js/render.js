@@ -270,7 +270,12 @@ export class Renderer {
 
   // 右上迷你地圖（螢幕固定座標）
   drawMinimap(ctx, game, W, H) {
-    const pts = game.terrain.points;
+    // 縮小圖畫「原始收盤」曲線（未平滑、未做斜率限制），呈現真實股價走勢；
+    // 賽道本身仍是平滑版。candles[i].closeY 與賽道用同一 priceToY 映射但不經平滑/夾斜率。
+    const candles = game.terrain.candles;
+    const pts = (candles && candles.length)
+      ? candles.map((c) => ({ x: c.x, y: c.closeY }))
+      : game.terrain.points;
     if (!pts || !pts.length) return;
     const pw = Math.min(200, W * 0.32), ph = 70, pad = 16;
     const px0 = W - pw - pad, py0 = pad;

@@ -43,11 +43,19 @@ function makeSection(title, list) {
   return sec;
 }
 
+// 熱門區置頂順序：加權指數 → 0050 → 台積電，其餘熱門股依原順序接在後面。
+const PINNED = ['TWII', '0050', '2330'];
+
 async function initMenu() {
   const stocks = await provider.list();
   const cards = el('stockCards');
   cards.replaceChildren();
-  const hot = stocks.filter((s) => s.hot);
+  const hot = stocks
+    .filter((s) => s.hot)
+    .sort((a, b) => {
+      const ia = PINNED.indexOf(a.ticker), ib = PINNED.indexOf(b.ticker);
+      return (ia < 0 ? PINNED.length : ia) - (ib < 0 ? PINNED.length : ib);
+    });
   const rest = stocks.filter((s) => !s.hot);
   if (hot.length) cards.appendChild(makeSection('🔥 熱門股', hot));
   if (rest.length) cards.appendChild(makeSection('全部上市股', rest));
